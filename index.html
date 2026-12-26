@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>Kamran Visuals</title>
-<meta name="claude:search" content="Portfolio website of video editor and motion designer Kamran. Offers bulk video editing and a managed AI avatar content system for AI and automation channels. Opens with AI avatar reels, then client work, YouTube videos, thumbnails, monthly packages and an enquiry form in off-white, black and red.">
+<meta name="claude:search" content="Portfolio website of video editor and motion designer Kamran. Offers bulk video editing and a managed AI avatar content system for AI and automation channels. Opens with floating 3D reel cards, then client work, YouTube videos, thumbnails, monthly packages and an enquiry form in cream and dark grey.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Bulk video editing with AI for AI and automation channels. Topics, scripts, AI avatar, editing and delivery, managed every month by Kamran.">
-<meta name="theme-color" content="#EFEEEA">
+<meta name="theme-color" content="#EFE7D3">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" type="image/svg+xml" href="assets/logo/k-ink.svg">
 <link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
@@ -21,6 +21,8 @@
 </div></header>
 
 <main>
+<div class="front" id="front">
+<canvas id="sky" aria-hidden="true"></canvas>
 <section class="hero">
   <h1>Your AI channel’s videos, made in bulk</h1>
   <p class="lead">I run the whole content system for AI and automation channels: topics, scripts, AI avatar, editing and delivery, every month.</p>
@@ -30,6 +32,8 @@
   </div>
 </section>
 <div class="wall" id="wall" aria-label="Talha Reviews AI reels"></div>
+<div class="now" id="now"><button type="button" id="prev" aria-label="Previous reel">Prev</button><a target="_blank" rel="noopener"></a><button type="button" id="next" aria-label="Next reel">Next</button></div>
+</div>
 <p class="wallnote"><span>Latest AI avatar reels made for @talhareviews.ai</span><span>Topic, script, avatar and edit by me</span></p>
 
 <section class="band navy" id="ai"><div class="in">
@@ -51,7 +55,7 @@
 
   <div class="part">
     <h3>69 reels since July, and what each one did</h3>
-    <p class="read" id="read" aria-live="off">Each bar is one reel. Red bars passed 500K views.</p>
+    <p class="read" id="read" aria-live="off">Each bar is one reel. Bright bars passed 500K views.</p>
     <div class="chart" id="chart"></div>
     <div class="axis" id="axis" aria-hidden="true"></div>
   </div>

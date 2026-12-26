@@ -184,4 +184,31 @@ const near = new IntersectionObserver((e) => {
   })).catch((err) => { console.warn("3D drawer unavailable:", err); room.remove(); });
 }, { rootMargin: "900px 0px" });
 near.observe(room);
+
+/* 3D hero. Until it is ready, or if it cannot run, the flat reel wall stays. */
+const now = $("#now a");
+const onFront = (i) => {
+  const [id, title, v] = AI_REELS[i];
+  now.href = `https://www.instagram.com/reel/${id}/`; now.dataset.ig = id;
+  now.innerHTML = `<b>${esc(title)}</b><small>${v} views, play reel</small>`;
+};
+import("./hero.js").then((m) => m.startHero({ reels: AI_REELS, calm, onFront })).catch((err) => console.warn("3D hero unavailable:", err));
+
+/* Floating and wiggle: headings word by word, everything else as a whole */
+if (!calm) {
+  document.querySelectorAll("main h1, main h2, .part h3").forEach((el) => {
+    if (el.id === "say") return;
+    el.innerHTML = el.textContent.trim().split(/ +/).map((w) => `<span class="w">${esc(w)}</span>`).join(" ");
+  });
+  const afloat = [...document.querySelectorAll(".w, main .btn, .faces img, .wallnote span, .nums div, .hooks .fresh, .hooks h4, .who img, .who h3, .reel, .steps li, .tools li, .screen, .mosaic a, .tabs, .plan, .full, .picked, header .in > a, footer a")].filter((el) => !el.closest(".hud"));
+  const onScreen = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("live", e.isIntersecting)));
+  afloat.forEach((el, i) => {
+    el.classList.add("fl");
+    el.style.setProperty("--d", `${-(i * 0.73 % 6).toFixed(2)}s`);
+    el.style.setProperty("--t", `${(4.4 + i * 1.37 % 2.8).toFixed(2)}s`);
+    onScreen.observe(el);
+    el.addEventListener("pointerenter", () => el.classList.add("wig"));
+    el.addEventListener("animationend", (e) => { if (e.animationName === "wig") el.classList.remove("wig"); });
+  });
+}
 }

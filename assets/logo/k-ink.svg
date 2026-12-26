@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
   <title id="title">Kamran K</title>
   <desc id="desc">A black and off-white neo-brutalist letter K logo.</desc>
-  <rect x="10" y="10" width="102" height="102" rx="8" fill="#EFEEEA" stroke="#1B1C1A" stroke-width="8"/>
-  <path d="M37 29h18v27l24-27h24L72 62l34 38H81L55 69v31H37z" fill="#1B1C1A"/>
-  <path d="M19 94h18v18H19zM92 16h20v20H92z" fill="#1B1C1A"/>
+  <rect x="10" y="10" width="102" height="102" rx="8" fill="#EFE7D3" stroke="#2B2A28" stroke-width="8"/>
+  <path d="M37 29h18v27l24-27h24L72 62l34 38H81L55 69v31H37z" fill="#2B2A28"/>
+  <path d="M19 94h18v18H19zM92 16h20v20H92z" fill="#2B2A28"/>
 </svg>

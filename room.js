@@ -3,7 +3,7 @@ import * as T from "three";
 import { RoundedBoxGeometry } from "./assets/vendor/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "./assets/vendor/RoomEnvironment.js";
 
-const INK = "#1B1C1A", PAPER = "#EFEEEA", RED = "#D3153B", GREY = "#DAD9D5";
+const INK = "#2B2A28", PAPER = "#EFE7D3", RED = "#77705F";
 const $ = (s) => document.querySelector(s);
 const V = (x, y, z) => new T.Vector3(x, y, z);
 
@@ -17,7 +17,7 @@ export async function start({ plans, calm, book }) {
   gl.toneMapping = T.ACESFilmicToneMapping;
   gl.toneMappingExposure = 1.05;
   const scene = new T.Scene();
-  scene.background = new T.Color("#171815");
+  scene.background = new T.Color("#211f1d");
   const pm = new T.PMREMGenerator(gl);
   scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.32;
@@ -53,11 +53,12 @@ export async function start({ plans, calm, book }) {
     g.fill(new Path2D("M19 94h18v18H19zM92 16h20v20H92z"));
     g.restore();
   };
+  const mono = (m) => { m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\ndiffuseColor.rgb = dot(diffuseColor.rgb, vec3(.2126, .7152, .0722)) * vec3(1., .965, .88);"); }; return m; };
   // Files are fetched first so the 3D canvas may always read them
   const file = async (url) => URL.createObjectURL(await (await fetch(url)).blob());
 
   /* ---------- room ---------- */
-  const wallM = mat("#34352f", 0.95), top = mat("#c9c6bd", 0.5), front = mat("#dedbd2", 0.55), dark = mat("#161714", 0.45, 0.2), red = mat(RED, 0.42), steel = mat("#8d8e8a", 0.3, 0.9);
+  const wallM = mat("#3a3833", 0.95), top = mat("#c9c6bd", 0.5), front = mat("#dedbd2", 0.55), dark = mat("#161714", 0.45, 0.2), red = mat("#5d574a", 0.5), steel = mat("#8d8e8a", 0.3, 0.9);
   add(scene, new T.PlaneGeometry(30, 14), wallM, 0, 3, -2.3, false);
   const floor = add(scene, new T.PlaneGeometry(30, 16), mat("#24251f", 0.9), 0, -3.2, 4, false);
   floor.rotation.x = -Math.PI / 2;
@@ -79,14 +80,14 @@ export async function start({ plans, calm, book }) {
       block(scene, 0.7, 0.06, 0.08, steel, s * 2.85, -0.42 - k * 0.94, 1.6, 0.03);
     }
   }
-  const strip = add(scene, new T.BoxGeometry(7.6, 0.04, 0.04), new T.MeshBasicMaterial({ color: "#ff3355" }), 0, 0.03, -1.62, false);
+  const strip = add(scene, new T.BoxGeometry(7.6, 0.04, 0.04), new T.MeshBasicMaterial({ color: "#fff0cf" }), 0, 0.03, -1.62, false);
   strip.castShadow = false;
   // main screen with an editing timeline
   const screen = (w, h, x, y, z, ry, map) => {
     const g = new T.Group();
     g.position.set(x, y, z); g.rotation.y = ry; scene.add(g);
     block(g, w + 0.1, h + 0.1, 0.09, dark, 0, 0, 0, 0.04);
-    const face = add(g, new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map, toneMapped: false }), 0, 0, 0.05, false);
+    const face = add(g, new T.PlaneGeometry(w, h), mono(new T.MeshBasicMaterial({ map, toneMapped: false })), 0, 0, 0.05, false);
     block(g, 0.14, 0.9, 0.08, dark, 0, -h / 2 - 0.2, -0.1);
     block(g, 0.95, 0.04, 0.6, dark, 0, -y + 0.02, -0.02, 0.02);
     return face;
@@ -135,8 +136,8 @@ export async function start({ plans, calm, book }) {
   sun.position.set(-4.2, 7.2, 6.6); sun.target.position.set(0.2, -0.2, 1);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.radius = 6; sun.shadow.normalBias = 0.02;
   scene.add(sun, sun.target);
-  const glow = new T.PointLight("#ff2347", 26, 9, 2); glow.position.set(0, 0.75, -1.75); scene.add(glow);
-  const cool = new T.PointLight("#dfe8ff", 5, 6, 2); cool.position.set(-0.5, 1.4, 0.6); scene.add(cool);
+  const glow = new T.PointLight("#ffe7bd", 20, 9, 2); glow.position.set(0, 0.75, -1.75); scene.add(glow);
+  const cool = new T.PointLight("#fff2dc", 5, 6, 2); cool.position.set(-0.5, 1.4, 0.6); scene.add(cool);
 
   /* ---------- drawer ---------- */
   const drawer = new T.Group(); scene.add(drawer);
@@ -151,20 +152,20 @@ export async function start({ plans, calm, book }) {
   /* ---------- packs and cards ---------- */
   const PW = 1.08, PH = 1.52, PD = 0.4, CUT = 1.06, TH = 0.024;
   const packs = Object.entries(plans).map(([key, set], n) => {
-    const [bg, fg, spot] = n === 0 ? [RED, "#fff", "#fff"] : [INK, PAPER, RED];
+    const [bg, fg, spot] = n === 0 ? [PAPER, INK, "#8b8475"] : [INK, PAPER, RED];
     const art = paint(864, 1216, (g, w, h) => {
       g.fillStyle = bg; g.fillRect(0, 0, w, h);
-      g.fillStyle = spot; g.globalAlpha = n === 0 ? 0.16 : 1;
+      g.fillStyle = spot; g.globalAlpha = n === 0 ? 0.35 : 1;
       g.beginPath(); g.moveTo(0, h * 0.62); g.lineTo(w, h * 0.36); g.lineTo(w, h * 0.5); g.lineTo(0, h * 0.76); g.fill();
       g.globalAlpha = 1;
-      logo(g, 60, 70, 190, n === 0 ? RED : INK, n === 0 ? "#fff" : PAPER);
+      logo(g, 60, 70, 190, INK, PAPER);
       g.fillStyle = fg; g.textBaseline = "alphabetic";
       g.type(set.pack.length > 10 ? 104 : 118); g.fillText(set.pack, 62, h - 170, w - 120);
       g.type(48, 500, false); g.fillText("3 plan cards inside", 66, h - 90);
     });
     const cutTex = (t, from, to) => { const c = t.clone(); c.repeat.set(1, to - from); c.offset.set(0, from); c.needsUpdate = true; return c; };
     const skin = mat(bg, 0.36), k = CUT / PH;
-    const faced = (map) => { const m = mat("#fff", 0.36, 0, { map }); return [skin, skin, skin, skin, m, skin]; };
+    const faced = (map) => { const m = mat("#fff", 0.5, 0, { map }); return [skin, skin, skin, skin, m, skin]; };
     const root = new T.Group(); scene.add(root);
     const wall = (p, w, h, d, m, x, y, z) => add(p, new T.BoxGeometry(w, h, d), m, x, y, z);
     wall(root, PW, CUT, TH, faced(cutTex(art, 0, k)), 0, CUT / 2, PD / 2 - TH / 2);
@@ -182,7 +183,7 @@ export async function start({ plans, calm, book }) {
     root.traverse((o) => { o.userData.act = `pack:${key}`; });
 
     const cards = set.cards.map((c, i) => {
-      const hot = i === 1, [cb, cf] = hot ? [INK, PAPER] : ["#ffffff", INK];
+      const hot = i === 1, [cb, cf] = hot ? [INK, PAPER] : ["#F9F3E4", INK];
       const face = paint(800, 1160, (g, w, h) => {
         g.fillStyle = cb; g.fillRect(0, 0, w, h);
         g.fillStyle = RED; g.fillRect(0, 0, w, 26);
@@ -197,7 +198,7 @@ export async function start({ plans, calm, book }) {
         });
         logo(g, w - 166, 56, 112, cf, cb);
       });
-      const back = paint(400, 580, (g, w, h) => { g.fillStyle = RED; g.fillRect(0, 0, w, h); logo(g, 120, 210, 160, RED, "#fff"); });
+      const back = paint(400, 580, (g, w, h) => { g.fillStyle = RED; g.fillRect(0, 0, w, h); logo(g, 120, 210, 160, INK, PAPER); });
       const edge = new T.MeshBasicMaterial({ color: "#d9d7d0" });
       const mesh = new T.Mesh(new T.BoxGeometry(0.94, 1.363, 0.014), [edge, edge, edge, edge, new T.MeshBasicMaterial({ map: face, toneMapped: false }), new T.MeshBasicMaterial({ map: back, toneMapped: false })]);
       mesh.userData.act = `card:${i}`;
@@ -321,6 +322,7 @@ export async function start({ plans, calm, book }) {
       p.root.position.lerpVectors(A, p.drop, k);
       p.root.position.y += Math.sin(k * Math.PI) * 0.7;
       p.root.quaternion.slerpQuaternions(flat, up, k);
+      p.root.rotation.z += calm || !lift ? 0 : Math.sin(now / 75) * 0.02;
       p.lid.rotation.x = -p.open * 2.15;
       p.root.updateMatrixWorld();
 
@@ -346,6 +348,7 @@ export async function start({ plans, calm, book }) {
         qa.copy(p.root.quaternion);
         qb.setFromEuler(c.rot.set(calm ? 0 : -drift.y * 0.5, (calm ? 0 : drift.x * 0.6) + Math.sin(go * Math.PI) * 0.9, c.tilt));
         c.mesh.quaternion.slerpQuaternions(qa, qb, go);
+        if (!calm && hover === `card:${i}`) c.mesh.rotateZ(Math.sin(now / 80) * 0.018);
         c.mesh.scale.setScalar(1 + (c.scale - 1) * go);
         c.mesh.renderOrder = 2;
       });
