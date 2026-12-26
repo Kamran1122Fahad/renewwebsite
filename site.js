@@ -1,0 +1,95 @@
+{
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const loop = (slug, no) => `<img src="assets/loops/${slug}-${no}.jpg" alt="" loading="lazy"><video muted loop playsinline preload="none" data-src="assets/loops/${slug}-${no}.mp4"></video>`;
+const nameOf = (slug) => CLIENTS.find((c) => c.slug === slug).name;
+
+/* Render the work from work.js */
+$("#wall").innerHTML = HERO.map(([slug, no], i) => `<button type="button" class="cam${i === 0 ? " on" : ""}" data-reel="${slug}/${no}" aria-label="Play ${esc(nameOf(slug))} reel with sound">${loop(slug, no)}<b>${esc(nameOf(slug))}</b><i></i></button>`).join("");
+$("#ig").innerHTML = AI_REELS.map(([id, title, views]) => `<a href="https://www.instagram.com/reel/${id}/" target="_blank" rel="noopener"><img src="assets/thumbnails/ai-${id}.jpg" alt="" loading="lazy"><strong>${esc(title)}</strong><small>${views} views</small></a>`).join("");
+$("#clients").insertAdjacentHTML("beforeend", CLIENTS.map((c) => `<article class="client"><div class="who"><img src="assets/clients/${c.slug}/profile/avatar-full.jpg" alt="" loading="lazy"><h3>${esc(c.name)}</h3><p>${esc(c.copy)}</p><a class="text" href="${c.link}" target="_blank" rel="noopener">${esc(c.handle)}</a></div><div class="reels">${c.reels.map(([no, title]) => `<button type="button" class="reel" data-reel="${c.slug}/${no}" aria-label="Play ${esc(c.name)}: ${esc(title)}"><span>${loop(c.slug, no)}<em></em></span><small>${esc(title)}</small></button>`).join("")}</div></article>`).join(""));
+$("#mosaic").innerHTML = THUMBS.map(([id, src]) => `<a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener" aria-label="Watch this video on YouTube"><img src="${src}" alt="Thumbnail design" loading="lazy"></a>`).join("");
+
+/* Loops only load and play while they are on screen */
+const seen = new IntersectionObserver((entries) => entries.forEach(({ target: v, isIntersecting }) => {
+  if (!isIntersecting) return v.pause();
+  if (calm) return;
+  if (!v.src) v.src = v.dataset.src;
+  v.play().catch(() => {});
+}), { threshold: 0.15 });
+document.querySelectorAll("video[data-src]").forEach((v) => seen.observe(v));
+
+/* Hero wall cuts from one camera to the next when its bar fills up */
+const wall = $("#wall");
+const cams = [...wall.children];
+const cutTo = (cam) => cams.forEach((c) => c.classList.toggle("on", c === cam));
+wall.addEventListener("animationend", (e) => {
+  const shown = cams.filter((c) => c.offsetWidth);
+  cutTo(shown[(shown.indexOf(e.target.closest(".cam")) + 1) % shown.length]);
+});
+cams.forEach((c) => {
+  c.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { cutTo(c); wall.classList.add("hold"); } });
+  c.addEventListener("focus", () => cutTo(c));
+});
+wall.addEventListener("pointerleave", () => wall.classList.remove("hold"));
+
+/* Full reel player with sound */
+const all = CLIENTS.flatMap((c) => c.reels.map(([no, title]) => ({ key: `${c.slug}/${no}`, src: `assets/clients/${c.slug}/reels/reel-${no}.mp4`, poster: `assets/loops/${c.slug}-${no}.jpg`, title: `${c.name}: ${title}` })));
+const player = $("#player"), pv = $("#pvideo");
+let at = 0;
+const show = (i) => {
+  at = (i + all.length) % all.length;
+  pv.poster = all[at].poster; pv.src = all[at].src;
+  $("#ptitle").textContent = all[at].title;
+  pv.play().catch(() => {});
+};
+document.addEventListener("click", (e) => {
+  const reel = e.target.closest("[data-reel]");
+  if (reel) { player.showModal(); show(all.findIndex((r) => r.key === reel.dataset.reel)); }
+  const plan = e.target.closest("[data-plan]");
+  if (plan) $("#f-plan").value = plan.dataset.plan;
+});
+$("#pprev").onclick = () => show(at - 1);
+$("#pnext").onclick = () => show(at + 1);
+$("#pclose").onclick = () => player.close();
+player.addEventListener("click", (e) => { if (e.target === player) player.close(); });
+player.addEventListener("close", () => { pv.pause(); pv.removeAttribute("src"); pv.load(); });
+
+/* YouTube screen */
+const screen = $("#screen");
+let film = FILMS[0];
+const embed = (id) => { screen.innerHTML = `<iframe src="https://www.youtube.com/embed/${id}?autoplay=1&rel=0" title="YouTube player" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`; };
+const pick = (i) => {
+  film = FILMS[i];
+  const [id, title, views] = film;
+  screen.href = `https://www.youtube.com/watch?v=${id}`;
+  screen.innerHTML = `<img src="assets/clients/talha-reviews/youtube/${id}.jpg" alt=""><b>Play video</b>`;
+  screen.setAttribute("aria-label", `Play ${title}`);
+  $("#ftitle").textContent = title; $("#fviews").textContent = `${views} views`;
+  [...$("#list").children].forEach((b, n) => b.setAttribute("aria-pressed", n === i));
+};
+$("#list").innerHTML = FILMS.map(([, title, views], i) => `<button type="button" data-film="${i}">${esc(title)}<span>${views}</span></button>`).join("");
+$("#list").addEventListener("click", (e) => { const b = e.target.closest("[data-film]"); if (b) pick(+b.dataset.film); });
+// Plays in place on the real site. Inside a preview frame the link opens YouTube.
+screen.addEventListener("click", (e) => { if (window.self === window.top) { e.preventDefault(); embed(film[0]); } });
+pick(0);
+
+/* Timeline playhead follows the scroll */
+const steps = $("#track"), head = $("#head");
+const scrub = () => {
+  const r = steps.getBoundingClientRect();
+  const p = Math.min(1, Math.max(0, (innerHeight * 0.85 - r.top) / (r.height + innerHeight * 0.35)));
+  head.style.left = `calc(${(p * 100).toFixed(2)}% - 1px)`;
+};
+addEventListener("scroll", scrub, { passive: true });
+addEventListener("resize", scrub);
+scrub();
+
+$("#form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const d = new FormData(e.target);
+  const body = `Name: ${d.get("name")}\nEmail: ${d.get("email")}\nPackage: ${d.get("plan")}\n\n${d.get("brief")}`;
+  location.href = `mailto:kamrannouman6@gmail.com?subject=${encodeURIComponent(`Project enquiry from ${d.get("name")}`)}&body=${encodeURIComponent(body)}`;
+});
+}
