@@ -157,3 +157,17 @@ const AI_ALL = [
   ["DhKo3jKNxob", "2026-12-20", "46.6K"],
   ["DhQSBi9tD1a", "2026-12-22", "41.3K"],
 ];
+
+// Plans shown in the drawer, the plan list and the booking form
+const PLANS = {
+  system: { pack: "Full system", note: "Writing, AI avatar and editing", cards: [
+    { name: "System 10", price: "$1,200", per: "10 reels, $120 each", items: ["Topics researched for you", "10 scripts, you approve them", "AI avatar and voice", "Captions and basic motion", "1 revision round"] },
+    { name: "System 20", price: "$2,200", per: "20 reels, $110 each", items: ["Topics researched for you", "20 scripts, you approve them", "AI avatar and voice", "Advanced motion and sound", "2 revision rounds", "Priority delivery"] },
+    { name: "System 30", price: "$3,000", per: "30 reels, $100 each", items: ["Topics researched for you", "30 scripts, you approve them", "AI avatar and voice", "Advanced motion and sound", "2 revision rounds", "Priority support"] },
+  ] },
+  edit: { pack: "Edit only", note: "You film, I edit", cards: [
+    { name: "Basic", price: "$800", per: "10 talking-head reels", items: ["Captions and clean pacing", "Basic motion graphics", "1 revision round", "Standard delivery"] },
+    { name: "Growth", price: "$1,800", per: "20 talking-head reels", items: ["Advanced editing and motion", "Sound design", "2 revision rounds", "Priority delivery"] },
+    { name: "Premium", price: "$3,000", per: "30 reels and 5 YouTube videos", items: ["Advanced motion and sound", "Clipping service", "Priority support"] },
+  ] },
+};

@@ -11,6 +11,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/logo/k-ink.svg">
 <link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
+<script type="importmap">{"imports":{"three":"./assets/vendor/three.module.min.js"}}</script>
 </head>
 <body id="top">
 <header><div class="in">
@@ -94,22 +95,22 @@
   <div class="mosaic" id="mosaic"></div>
 </section>
 
-<section class="band" id="pricing"><div class="in">
-  <h2>Two ways to work with me</h2>
+<section id="pricing">
+<div class="room" id="room">
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="hud">
+    <h2 id="say">Your plan is in the drawer</h2>
+    <div class="does"><div class="keys" id="keys"></div><button type="button" class="back" id="back" hidden></button></div>
+  </div>
+</div>
+<div class="band"><div class="in">
+  <div class="listhead"><h2>All plans at a glance</h2>
   <div class="tabs" role="tablist" aria-label="Plan type">
     <button type="button" role="tab" id="t-sys" aria-controls="p-sys" aria-selected="true"><b>I make everything</b><span>Writing, AI avatar and editing</span></button>
     <button type="button" role="tab" id="t-edit" aria-controls="p-edit" aria-selected="false" tabindex="-1"><b>You film, I edit</b><span>Editing, motion and clipping</span></button>
-  </div>
-  <div class="plans" id="p-sys" role="tabpanel" aria-labelledby="t-sys">
-    <article class="plan"><h3>System 10</h3><p>Start posting</p><p class="big"><span class="count" data-n="$1,200">$1,200</span> <small>a month</small></p><p class="per">10 reels, $120 each</p><ul><li>Topics researched for you</li><li>10 scripts written, you approve them</li><li>AI avatar and voice</li><li>Captions, pacing and basic motion</li><li>1 revision round</li></ul><a class="btn" href="#contact" data-plan="System 10, $1,200/month">Choose System 10</a></article>
-    <article class="plan top"><h3>System 20, best fit</h3><p>Post all month</p><p class="big"><span class="count" data-n="$2,200">$2,200</span> <small>a month</small></p><p class="per">20 reels, $110 each</p><ul><li>Topics researched for you</li><li>20 scripts written, you approve them</li><li>AI avatar and voice</li><li>Advanced motion and sound design</li><li>2 revision rounds</li><li>Priority delivery</li></ul><a class="btn" href="#contact" data-plan="System 20, $2,200/month">Choose System 20</a></article>
-    <article class="plan"><h3>System 30</h3><p>Post every day</p><p class="big"><span class="count" data-n="$3,000">$3,000</span> <small>a month</small></p><p class="per">30 reels, $100 each</p><ul><li>Topics researched for you</li><li>30 scripts written, you approve them</li><li>AI avatar and voice</li><li>Advanced motion and sound design</li><li>2 revision rounds</li><li>Priority support</li></ul><a class="btn" href="#contact" data-plan="System 30, $3,000/month">Choose System 30</a></article>
-  </div>
-  <div class="plans" id="p-edit" role="tabpanel" aria-labelledby="t-edit" hidden>
-    <article class="plan"><h3>Basic</h3><p>Build consistency</p><p class="big"><span class="count" data-n="$800">$800</span> <small>a month</small></p><p class="per">10 talking-head reels</p><ul><li>Captions and clean pacing</li><li>Basic motion graphics</li><li>1 revision round</li><li>Standard delivery</li></ul><a class="btn" href="#contact" data-plan="Basic, $800/month">Choose Basic</a></article>
-    <article class="plan top"><h3>Growth, most popular</h3><p>Own the feed</p><p class="big"><span class="count" data-n="$1,800">$1,800</span> <small>a month</small></p><p class="per">20 talking-head reels</p><ul><li>Advanced editing and motion</li><li>Sound design</li><li>2 revision rounds</li><li>Priority delivery</li></ul><a class="btn" href="#contact" data-plan="Growth, $1,800/month">Choose Growth</a></article>
-    <article class="plan"><h3>Premium</h3><p>Full content engine</p><p class="big"><span class="count" data-n="$3,000">$3,000</span> <small>a month</small></p><p class="per">30 reels and 5 YouTube videos</p><ul><li>Advanced motion and sound</li><li>Clipping service</li><li>Priority support</li></ul><a class="btn" href="#contact" data-plan="Premium, $3,000/month">Choose Premium</a></article>
-  </div>
+  </div></div>
+  <div class="plans" id="p-sys" role="tabpanel" aria-labelledby="t-sys"></div>
+  <div class="plans" id="p-edit" role="tabpanel" aria-labelledby="t-edit" hidden></div>
   <div class="full"><div><h3>Only need the writing?</h3><p>Topics, hooks and full scripts for your channel, ready to record or send to your own avatar.</p></div><a class="btn" href="#contact" data-plan="Script writing only">Get a writing quote</a></div>
 
   <table class="vs"><thead><tr><th>A typical editor</th><th>Working with me</th></tr></thead><tbody>
@@ -120,7 +121,7 @@
     <tr><td>No repurposing</td><td>Clipping available</td></tr>
     <tr><td>Generic style</td><td>Built around your brand</td></tr>
   </tbody></table>
-</div></section>
+</div></div></section>
 
 <section class="band" style="padding-top:0"><div class="in faq">
   <h2>Before you ask</h2>
@@ -135,16 +136,16 @@
 <section class="band navy end" id="contact"><div class="in">
   <div>
     <h2>Tell me what your channel needs</h2>
-    <form id="form">
+    <div class="picked" id="picked" aria-live="polite" hidden></div>
+  </div>
+  <form id="form">
       <label>Your name<input id="f-name" name="name" required autocomplete="name"></label>
       <label>Your email<input id="f-email" name="email" type="email" required autocomplete="email"></label>
-      <label class="wide">Package<select id="f-plan" name="plan"><option>Not sure yet</option><option>System 10, $1,200/month</option><option>System 20, $2,200/month</option><option>System 30, $3,000/month</option><option>Script writing only</option><option>Basic, $800/month</option><option>Growth, $1,800/month</option><option>Premium, $3,000/month</option></select></label>
+      <label class="wide">Package<select id="f-plan" name="plan"></select></label>
       <label class="wide">Your channel and what you need<textarea id="f-brief" name="brief" rows="4" required placeholder="Channel link, videos per month, avatar or real footage"></textarea></label>
       <button class="btn hot wide" type="submit">Write the email</button>
       <p class="note wide">This opens your email app with everything filled in, addressed to <a href="mailto:kamrannouman6@gmail.com">kamrannouman6@gmail.com</a>. Or <a href="https://instagram.com/realll_kamran" target="_blank" rel="noopener">message me on Instagram</a>.</p>
     </form>
-  </div>
-  <figure><img src="assets/profile/kamran-cutout.webp" alt="Kamran, video editor and motion designer" loading="lazy"></figure>
 </div></section>
 </main>
 <footer><div class="in"><span>© 2026 Kamran Visuals</span><a href="https://instagram.com/realll_kamran" target="_blank" rel="noopener">Instagram @realll_kamran</a><a href="#top">Back to top</a></div></footer>

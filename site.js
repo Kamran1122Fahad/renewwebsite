@@ -26,6 +26,23 @@ $("#chart").addEventListener("pointerleave", () => { read.textContent = hint; })
 $("#clients").insertAdjacentHTML("beforeend", CLIENTS.map((c) => `<article class="client"><div class="who"><img src="assets/clients/${c.slug}/profile/avatar-full.jpg" alt="" loading="lazy"><h3>${esc(c.name)}</h3><p>${esc(c.copy)}</p><a class="text" href="${c.link}" target="_blank" rel="noopener">${esc(c.handle)}</a></div><div class="reels">${c.reels.map(([no, title]) => `<button type="button" class="reel" data-reel="${c.slug}/${no}" aria-label="Play ${esc(c.name)}: ${esc(title)}"><span>${loop(c.slug, no)}<em></em></span><small>${esc(title)}</small></button>`).join("")}</div></article>`).join(""));
 $("#mosaic").innerHTML = THUMBS.map(([id, src]) => `<a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener" aria-label="Watch this video on YouTube"><img src="${src}" alt="Thumbnail design" loading="lazy"></a>`).join("");
 
+/* Plans: the list, the form options and the picked plan all come from PLANS */
+const planList = (set, top) => PLANS[set].cards.map((c, i) => `<article class="plan${i === 1 ? " top" : ""}"><h3>${esc(c.name)}${i === 1 ? `, ${top}` : ""}</h3><p class="big"><span class="count" data-n="${c.price}">${c.price}</span> <small>a month</small></p><p class="per">${esc(c.per)}</p><ul>${c.items.map((t) => `<li>${esc(t)}</li>`).join("")}</ul><a class="btn" href="#contact" data-plan="${esc(c.name)}">Choose ${esc(c.name)}</a></article>`).join("");
+$("#p-sys").innerHTML = planList("system", "best fit");
+$("#p-edit").innerHTML = planList("edit", "most popular");
+const cardsAll = [...PLANS.system.cards, ...PLANS.edit.cards];
+$("#f-plan").innerHTML = ["", ...cardsAll.map((c) => c.name), "Script writing only"].map((n) => {
+  const c = cardsAll.find((x) => x.name === n);
+  return `<option value="${esc(n)}">${n ? esc(n) + (c ? `, ${c.price} a month` : "") : "Not sure yet"}</option>`;
+}).join("");
+const showPicked = () => {
+  const c = cardsAll.find((x) => x.name === $("#f-plan").value), box = $("#picked");
+  box.hidden = !c;
+  if (c) box.innerHTML = `<p>Your plan</p><h3>${esc(c.name)}</h3><p class="big">${c.price} <small>a month</small></p><p>${esc(c.per)}</p>`;
+};
+const choosePlan = (name) => { $("#f-plan").value = name; showPicked(); };
+$("#f-plan").addEventListener("change", showPicked);
+
 /* Numbers count up when they come on screen: "1.4M" runs from 0 to 1.4 */
 const roll = (el) => {
   const [, sign, raw, unit] = el.dataset.n.match(/^(\$?)([\d.,]+)(.*)$/), num = raw.replace(/,/g, "");
@@ -111,7 +128,7 @@ document.addEventListener("click", (e) => {
   const reel = e.target.closest("[data-reel]");
   if (reel) { player.showModal(); show(all.findIndex((r) => r.key === reel.dataset.reel)); }
   const plan = e.target.closest("[data-plan]");
-  if (plan) $("#f-plan").value = plan.dataset.plan;
+  if (plan) choosePlan(plan.dataset.plan);
 });
 $("#pprev").onclick = () => show(at - 1);
 $("#pnext").onclick = () => show(at + 1);
@@ -152,7 +169,19 @@ scrub();
 $("#form").addEventListener("submit", (e) => {
   e.preventDefault();
   const d = new FormData(e.target);
-  const body = `Name: ${d.get("name")}\nEmail: ${d.get("email")}\nPackage: ${d.get("plan")}\n\n${d.get("brief")}`;
+  const body = `Name: ${d.get("name")}\nEmail: ${d.get("email")}\nPackage: ${$("#f-plan").selectedOptions[0].textContent}\n\n${d.get("brief")}`;
   location.href = `mailto:kamrannouman6@gmail.com?subject=${encodeURIComponent(`Project enquiry from ${d.get("name")}`)}&body=${encodeURIComponent(body)}`;
 });
+
+/* The 3D drawer loads when it is close. If it cannot run, the plan list below does the job. */
+const room = $("#room");
+const near = new IntersectionObserver((e) => {
+  if (!e[0].isIntersecting) return;
+  near.disconnect();
+  import("./room.js").then((m) => m.start({
+    plans: PLANS, calm,
+    book: (name) => { choosePlan(name); $("#contact").scrollIntoView({ behavior: calm ? "auto" : "smooth" }); },
+  })).catch((err) => { console.warn("3D drawer unavailable:", err); room.remove(); });
+}, { rootMargin: "900px 0px" });
+near.observe(room);
 }
