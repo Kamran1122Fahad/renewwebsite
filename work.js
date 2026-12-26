@@ -172,34 +172,52 @@ const PLANS = {
   ] },
 };
 
-// The diaries in the studio drawer. "stats" holds up to four [number, what it is] pairs.
+// The diaries in the studio drawer. "stats" holds up to four [number, what it is] pairs,
+// "jobs" the work done for them, "shots" up to three pictures taped onto the page.
 const DIARIES = [
-  { slug: "talhareviews-ai", name: "Talha Reviews AI", tag: "Instagram, AI avatar reels", handle: "@talhareviews.ai",
-    did: "I run the account: topics, writing, AI avatar, motion and sound.",
-    stats: [["69", "reels since July 2026"], ["13.8M", "total reel views"], ["1.5M", "views on the top reel"], ["60K", "followers"]] },
-  { slug: "talha-reviews", name: "Talha Reviews", tag: "YouTube and reels", handle: "@talha__reviews",
-    did: "Long videos, reels and thumbnails, edited to hold attention.",
-    stats: [["18", "YouTube videos on this site"], ["4.1M", "views across those videos"], ["1.7M", "views on the top video"], ["3", "reels on this site"]] },
-  { slug: "rehan-scales", name: "Rehan Scales", tag: "Founder content", handle: "@rehanscales",
-    did: "Founder-led edits that keep the message clear, fast and native to each platform.",
-    stats: [["3", "reels on this site"], ["1", "YouTube thumbnail"]] },
-  { slug: "mr-falex", name: "Mr Falex", tag: "Documentary reels", handle: "@mrfalex_",
-    did: "Documentary-minded editing with cinematic pacing and character-led stories.",
-    stats: [["2", "reels on this site"]] },
-  { slug: "fahad-films", name: "Fahad Films", tag: "Commercial reels", handle: "@fahadfilms.official",
-    did: "Story-led production edits shaped for entertainment, clarity and repeat viewing.",
-    stats: [["2", "reels on this site"]] },
+  { slug: "talhareviews-ai", name: "Talha Reviews AI", tag: "Instagram, AI avatar reels", handle: "@talhareviews.ai", since: "July 2026",
+    face: "assets/thumbnails/ai-DfjcBE6N_WR.jpg", did: "I run the account from the topic to the finished edit.",
+    jobs: ["Topic research", "Script writing", "AI avatar and voice", "Motion, captions, sound"],
+    stats: [["69", "reels since July"], ["13.8M", "total reel views"], ["1.5M", "top reel"], ["60K", "followers"]],
+    shots: ["assets/thumbnails/ai-Dfwo-R4N_oJ.jpg", "assets/thumbnails/ai-Dfy7yxotu9R.jpg", "assets/thumbnails/ai-DhQSBi9tD1a.jpg"] },
+  { slug: "talha-reviews", name: "Talha Reviews", tag: "YouTube and reels", handle: "@talha__reviews", since: "",
+    face: "assets/clients/talha-reviews/profile/avatar-full.jpg", did: "Long videos, reels and thumbnails, edited to hold attention.",
+    jobs: ["YouTube editing", "Reels", "Thumbnails", "Motion graphics"],
+    stats: [["18", "YouTube videos here"], ["4.1M", "views on those"], ["1.7M", "top video"], ["3", "reels here"]],
+    shots: ["assets/loops/talha-reviews-03.jpg", "assets/loops/talha-reviews-01.jpg", "assets/loops/talha-reviews-02.jpg"] },
+  { slug: "rehan-scales", name: "Rehan Scales", tag: "Founder content", handle: "@rehanscales", since: "",
+    face: "assets/clients/rehan-scales/profile/avatar-full.jpg", did: "Founder-led edits that keep the message clear, fast and native to each platform.",
+    jobs: ["Founder reels", "Animated captions", "Retention editing", "Thumbnail"],
+    stats: [["3", "reels here"], ["1", "thumbnail"]],
+    shots: ["assets/loops/rehan-scales-01.jpg", "assets/loops/rehan-scales-02.jpg", "assets/loops/rehan-scales-03.jpg"] },
+  { slug: "mr-falex", name: "Mr Falex", tag: "Documentary reels", handle: "@mrfalex_", since: "",
+    face: "assets/clients/mr-falex/profile/avatar-full.jpg", did: "Documentary-minded editing with cinematic pacing and character-led stories.",
+    jobs: ["Documentary reels", "Cinematic pacing", "Captions", "Motion graphics"],
+    stats: [["2", "reels here"]],
+    shots: ["assets/loops/mr-falex-01.jpg", "assets/loops/mr-falex-02.jpg"] },
+  { slug: "fahad-films", name: "Fahad Films", tag: "Commercial reels", handle: "@fahadfilms.official", since: "",
+    face: "assets/clients/fahad-films/profile/avatar-full.jpg", did: "Story-led production edits shaped for entertainment, clarity and repeat viewing.",
+    jobs: ["Commercial reels", "Story editing", "Captions", "Motion graphics"],
+    stats: [["2", "reels here"]],
+    shots: ["assets/loops/fahad-films-01.jpg", "assets/loops/fahad-films-02.jpg"] },
 ];
 
-// Sticky notes on the studio wall: views I can show, and the client's own words.
+// The dashboard on the laptop, one page for each client. Built from the lists above.
+const viewsOf = (v) => parseFloat(v) * (v.endsWith("M") ? 1e6 : 1e3);
+const BOARDS = DIARIES.map((d) => ({
+  name: d.name, note: `${d.handle}, ${d.tag}`, kpis: d.stats, shots: d.shots,
+  ...(d.slug === "talhareviews-ai" ? { title: "Views on every reel, July to December", bars: AI_ALL.map((r) => viewsOf(r[2])) }
+    : d.slug === "talha-reviews" ? { title: "Views on each YouTube video", bars: FILMS.map((f) => viewsOf(f[2])) }
+    : { title: "Latest work" }),
+}));
+
+// Sticky notes on the studio wall: what clients think of the editing, in their own words.
 // "text" must only hold words the client really sent. While it is empty the note says
 // "review goes here" if SHOW_EMPTY_NOTES is true. Set that to false before going live.
-// Fill in "views" and "what" for a client to show their number on the note.
 const SHOW_EMPTY_NOTES = true;
 const REVIEWS = [
-  { name: "Talha Reviews", views: "4.1M", what: "views on 18 YouTube videos", text: "" },
-  { name: "Talha Reviews AI", views: "13.8M", what: "views on 69 reels", text: "" },
-  { name: "Rehan Scales", views: "", what: "", text: "" },
-  { name: "Mr Falex", views: "", what: "", text: "" },
-  { name: "Fahad Films", views: "", what: "", text: "" },
+  { name: "Talha Reviews", text: "" },
+  { name: "Rehan Scales", text: "" },
+  { name: "Mr Falex", text: "" },
+  { name: "Fahad Films", text: "" },
 ];

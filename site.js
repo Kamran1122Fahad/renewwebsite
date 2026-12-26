@@ -183,9 +183,8 @@ const studioReels = [
   ...CLIENTS.slice(1).flatMap((c) => c.reels.map(([no, title]) => clip(c.slug, c.name, no, title))),
 ];
 const ready = import("./studio.js").then((m) => m.startStudio({
-  plans: PLANS, films: FILMS, reels: studioReels, diaries: DIARIES, calm, inFrame, book: toForm,
+  plans: PLANS, films: FILMS, reels: studioReels, diaries: DIARIES, boards: BOARDS, calm, inFrame, book: toForm,
   reviews: REVIEWS.filter((r) => r.text || r.views || SHOW_EMPTY_NOTES).map((r) => ({ ...r, wait: SHOW_EMPTY_NOTES })),
-  facts: [...document.querySelectorAll(".nums div")].map((d) => [d.querySelector("dd").dataset.n, d.querySelector("dt").textContent]),
   playReel: (id, title) => {
     const a = Object.assign(document.createElement("a"), { href: `https://www.instagram.com/reel/${id}/`, target: "_blank", rel: "noopener", hidden: true });
     a.dataset.ig = id; a.setAttribute("aria-label", title); document.body.append(a); a.click(); a.remove();
@@ -195,12 +194,12 @@ $("#todrawer").addEventListener("click", () => { studio.scrollIntoView({ behavio
 
 /* Scrolling dissolves the studio and brings the reels up through it */
 if (!calm) {
-  const lead = $("#lead"), strip = $("#wall"), note = $(".wallnote"), layers = [$("#stage"), $("#tube")], hud = $(".studio .hud"), intro = $(".intro");
+  const lead = $("#lead"), next = $("#ai .ai"), layers = [$("#stage"), $("#tube")], hud = $(".studio .hud"), intro = $(".intro");
   const curve = (x, a, b) => { const p = Math.min(1, Math.max(0, (x - a) / (b - a))); return p * p * (3 - 2 * p); };
   let queued = false;
   const dissolve = () => {
     queued = false;
-    const p = -(lead.getBoundingClientRect().top - 68) / studio.offsetHeight, out = 1 - curve(p, 0.12, 0.82);
+    const p = -lead.getBoundingClientRect().top / studio.offsetHeight, out = 1 - curve(p, 0.12, 0.82);
     if (p > 2.6) return;
     const on = studio.classList.contains("ready");
     layers.forEach((el) => { el.style.opacity = p < 0.02 ? "" : out; if (p >= 0.02) el.style.transition = "none"; });
@@ -208,18 +207,16 @@ if (!calm) {
     hud.style.opacity = p < 0.02 ? "" : 1 - curve(p, 0.02, 0.3); hud.style.transition = p < 0.02 ? "" : "none";
     hud.style.visibility = p > 0.3 ? "hidden" : "";
     if (!on) intro.style.opacity = 1 - curve(p, 0.05, 0.5); else intro.style.opacity = "";
-    strip.style.opacity = curve(p, 0.3, 0.85); note.style.opacity = curve(p, 0.7, 1.05);
+    next.style.opacity = curve(p, 0.28, 0.72);
   };
   addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(dissolve); } }, { passive: true });
   addEventListener("resize", dissolve);
   dissolve();
-  const seenSoft = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in-view"); seenSoft.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
-  document.querySelectorAll("#ai .ai,.part,#work h2,.client,#system .in>*,#youtube .in>*,#thumbs .pad,.mosaic,#pricing .in>*,#faq .in,#contact .in>div,#contact form").forEach((el) => { el.classList.add("soft"); seenSoft.observe(el); });
 }
 
-/* Floating and wiggle: headings word by word, everything else as a whole */
+/* A slow, small float: headings word by word, everything else as a whole */
 if (!calm) {
-  document.querySelectorAll("main h1, main h2, .part h3").forEach((el) => {
+  document.querySelectorAll("main h2, .part h3").forEach((el) => {
     if (el.closest(".studio")) return;
     el.innerHTML = el.textContent.trim().split(/ +/).map((w) => `<span class="w">${esc(w)}</span>`).join(" ");
   });
@@ -230,8 +227,6 @@ if (!calm) {
     el.style.setProperty("--d", `${-(i * 0.73 % 6).toFixed(2)}s`);
     el.style.setProperty("--t", `${(4.4 + i * 1.37 % 2.8).toFixed(2)}s`);
     onScreen.observe(el);
-    el.addEventListener("pointerenter", () => el.classList.add("wig"));
-    el.addEventListener("animationend", (e) => { if (e.animationName === "wig") el.classList.remove("wig"); });
   });
 }
 }

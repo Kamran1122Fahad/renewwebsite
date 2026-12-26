@@ -14,6 +14,8 @@
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.min.js"}}</script>
 </head>
 <body id="top">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lens" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".006 .014" numOctaves="2" seed="4" result="n"/><feGaussianBlur in="n" stdDeviation="3" result="s"/><feDisplacementMap in="SourceGraphic" in2="s" scale="46" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<script>if(navigator.userAgentData?.brands?.some(b=>b.brand==="Chromium"))document.documentElement.classList.add("lens")</script>
 <header><div class="in">
   <a href="#top" aria-label="Kamran, back to top"><img src="assets/logo/k-ink.svg" alt=""></a>
   <nav aria-label="Main"><a href="#ai">Case study</a><a href="#work">Work</a><a href="#system">System</a><a href="#pricing">Pricing</a></nav>
@@ -33,11 +35,10 @@
   <div class="hud">
     <h2 id="say" aria-live="polite"></h2>
     <div class="sides" id="sides" hidden><button type="button" id="left" aria-label="Previous video"></button><button type="button" id="right" aria-label="Next video"></button></div>
-    <div class="does"><p id="tell" aria-live="polite"></p><div class="keys" id="keys"></div><button type="button" class="back" id="back" hidden></button></div>
+    <div class="does"><p id="tell" aria-live="polite"></p><label class="vol" id="vol" hidden>Volume <input type="range" id="volume" min="0" max="100" value="70"><b>70%</b></label><div class="keys" id="keys"></div><button type="button" class="back" id="back" hidden></button></div>
   </div>
 </section>
-<div class="wall" id="wall" aria-label="Talha Reviews AI reels"></div>
-<p class="wallnote"><span>Latest AI avatar reels made for @talhareviews.ai</span><span>Topic, script, avatar and edit by me</span></p>
+<div class="seam" aria-hidden="true"></div>
 </div>
 
 <section class="band navy" id="ai"><div class="in">
@@ -70,6 +71,11 @@
     <div class="hooks" id="hooks"></div>
   </div>
 </div></section>
+
+<div class="strip" id="strip">
+<div class="wall" id="wall" aria-label="Talha Reviews AI reels"></div>
+<p class="wallnote"><span>Latest AI avatar reels made for @talhareviews.ai</span><span>Topic, script, avatar and edit by me</span></p>
+</div>
 
 <section class="band" id="work"><div class="in" id="clients">
   <h2>More reels I’ve edited</h2>
