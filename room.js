@@ -53,7 +53,6 @@ export async function start({ plans, calm, book }) {
     g.fill(new Path2D("M19 94h18v18H19zM92 16h20v20H92z"));
     g.restore();
   };
-  const mono = (m) => { m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\ndiffuseColor.rgb = dot(diffuseColor.rgb, vec3(.2126, .7152, .0722)) * vec3(1., .965, .88);"); }; return m; };
   // Files are fetched first so the 3D canvas may always read them
   const file = async (url) => URL.createObjectURL(await (await fetch(url)).blob());
 
@@ -87,7 +86,7 @@ export async function start({ plans, calm, book }) {
     const g = new T.Group();
     g.position.set(x, y, z); g.rotation.y = ry; scene.add(g);
     block(g, w + 0.1, h + 0.1, 0.09, dark, 0, 0, 0, 0.04);
-    const face = add(g, new T.PlaneGeometry(w, h), mono(new T.MeshBasicMaterial({ map, toneMapped: false })), 0, 0, 0.05, false);
+    const face = add(g, new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map, toneMapped: false }), 0, 0, 0.05, false);
     block(g, 0.14, 0.9, 0.08, dark, 0, -h / 2 - 0.2, -0.1);
     block(g, 0.95, 0.04, 0.6, dark, 0, -y + 0.02, -0.02, 0.02);
     return face;

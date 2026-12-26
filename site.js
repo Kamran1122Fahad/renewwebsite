@@ -185,15 +185,6 @@ const near = new IntersectionObserver((e) => {
 }, { rootMargin: "900px 0px" });
 near.observe(room);
 
-/* 3D hero. Until it is ready, or if it cannot run, the flat reel wall stays. */
-const now = $("#now a");
-const onFront = (i) => {
-  const [id, title, v] = AI_REELS[i];
-  now.href = `https://www.instagram.com/reel/${id}/`; now.dataset.ig = id;
-  now.innerHTML = `<b>${esc(title)}</b><small>${v} views, play reel</small>`;
-};
-import("./hero.js").then((m) => m.startHero({ reels: AI_REELS, calm, onFront })).catch((err) => console.warn("3D hero unavailable:", err));
-
 /* Floating and wiggle: headings word by word, everything else as a whole */
 if (!calm) {
   document.querySelectorAll("main h1, main h2, .part h3").forEach((el) => {
