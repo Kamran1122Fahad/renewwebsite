@@ -15,7 +15,7 @@
 <body id="top">
 <header><div class="in">
   <a href="#top" aria-label="Kamran, back to top"><img src="assets/logo/k-ink.svg" alt=""></a>
-  <nav aria-label="Main"><a href="#ai">AI content</a><a href="#work">Work</a><a href="#system">System</a><a href="#pricing">Pricing</a></nav>
+  <nav aria-label="Main"><a href="#ai">Case study</a><a href="#work">Work</a><a href="#system">System</a><a href="#pricing">Pricing</a></nav>
   <a class="btn" href="#contact">Start a project</a>
 </div></header>
 
@@ -29,23 +29,38 @@
   </div>
 </section>
 <div class="wall" id="wall" aria-label="Talha Reviews AI reels"></div>
-<p class="wallnote"><span>AI avatar reels made for @talhareviews.ai</span><span>Topic, script, avatar and edit by me</span></p>
+<p class="wallnote"><span>Latest AI avatar reels made for @talhareviews.ai</span><span>Topic, script, avatar and edit by me</span></p>
 
-<section class="band navy" id="ai"><div class="in ai">
-  <div>
-    <h2>I run the AI side of Talha Reviews</h2>
-    <p class="lead">@talhareviews.ai is a separate Instagram account for AI tools, automation and tech news. I find the topic, write the script, build it with an AI avatar and finish the edit.</p>
-    <a class="btn light" href="https://www.instagram.com/talhareviews.ai/" target="_blank" rel="noopener">See the account</a>
-  </div>
+<section class="band navy" id="ai"><div class="in">
+  <div class="ai">
+    <div>
+      <h2>Case study: Talha&nbsp;Reviews&nbsp;AI</h2>
+      <p class="lead">@talhareviews.ai is an Instagram account for AI tools, automation and tech news. I run it from the topic to the finished edit: research, writing, AI avatar, motion and sound.</p>
+      <a class="btn light" href="https://www.instagram.com/talhareviews.ai/" target="_blank" rel="noopener">See the account</a>
+    </div>
     <dl class="nums">
       <div><dt>Total reel views</dt><dd class="big count" data-n="13.8M">13.8M</dd></div>
       <div><dt>Views on the top reel</dt><dd class="big count" data-n="1.5M">1.5M</dd></div>
       <div><dt>Followers</dt><dd class="big count" data-n="60K">60K</dd></div>
       <div><dt>Reels past 500K views</dt><dd class="big count" data-n="8">8</dd></div>
       <div><dt>Reels past 100K views</dt><dd class="big count" data-n="30">30</dd></div>
-      <div><dt>Reels on the account</dt><dd class="big count" data-n="69">69</dd></div>
+      <div><dt>Reels posted in October</dt><dd class="big count" data-n="25">25</dd></div>
     </dl>
-</div><div class="in latest"><h2>Latest reels</h2><div class="row" id="latest"></div></div></section>
+  </div>
+
+  <div class="part">
+    <h3>69 reels since July, and what each one did</h3>
+    <p class="read" id="read" aria-live="off">Each bar is one reel. Red bars passed 500K views.</p>
+    <div class="chart" id="chart"></div>
+    <div class="axis" id="axis" aria-hidden="true"></div>
+  </div>
+
+  <div class="part">
+    <h3>The writing: a reason to stay in the first line</h3>
+    <p class="lead">Every script starts with the hook. These four each gave people a different reason to stop scrolling.</p>
+    <div class="hooks" id="hooks"></div>
+  </div>
+</div></section>
 
 <section class="band" id="work"><div class="in" id="clients">
   <h2>More reels I’ve edited</h2>
@@ -80,13 +95,22 @@
 </section>
 
 <section class="band" id="pricing"><div class="in">
-  <h2>Pick your monthly pace</h2>
-  <div class="plans">
-    <article class="plan"><h3>Basic</h3><p>Build consistency</p><p class="big">$800 <small>a month</small></p><ul><li>10 talking-head reels</li><li>Captions and clean pacing</li><li>Basic motion graphics</li><li>1 revision round</li><li>Standard delivery</li></ul><a class="btn" href="#contact" data-plan="Basic, $800/month">Choose Basic</a></article>
-    <article class="plan top"><h3>Growth, most popular</h3><p>Own the feed</p><p class="big">$1,800 <small>a month</small></p><ul><li>20 talking-head reels</li><li>Advanced editing and motion</li><li>Sound design</li><li>2 revision rounds</li><li>Priority delivery</li></ul><a class="btn light" href="#contact" data-plan="Growth, $1,800/month">Choose Growth</a></article>
-    <article class="plan"><h3>Premium</h3><p>Full content engine</p><p class="big">$3,000 <small>a month</small></p><ul><li>30 reels</li><li>5 YouTube videos</li><li>Advanced motion and sound</li><li>Clipping service</li><li>Priority support</li></ul><a class="btn" href="#contact" data-plan="Premium, $3,000/month">Choose Premium</a></article>
+  <h2>Two ways to work with me</h2>
+  <div class="tabs" role="tablist" aria-label="Plan type">
+    <button type="button" role="tab" id="t-sys" aria-controls="p-sys" aria-selected="true"><b>I make everything</b><span>Writing, AI avatar and editing</span></button>
+    <button type="button" role="tab" id="t-edit" aria-controls="p-edit" aria-selected="false" tabindex="-1"><b>You film, I edit</b><span>Editing, motion and clipping</span></button>
   </div>
-  <div class="full"><div><h3>AI avatar content system</h3><p>Topics, scripts, avatar, voice, editing and delivery. Priced on how many videos you need each month.</p></div><a class="btn light" href="#contact" data-plan="AI avatar content system">Get a quote</a></div>
+  <div class="plans" id="p-sys" role="tabpanel" aria-labelledby="t-sys">
+    <article class="plan"><h3>System 10</h3><p>Start posting</p><p class="big"><span class="count" data-n="$1,200">$1,200</span> <small>a month</small></p><p class="per">10 reels, $120 each</p><ul><li>Topics researched for you</li><li>10 scripts written, you approve them</li><li>AI avatar and voice</li><li>Captions, pacing and basic motion</li><li>1 revision round</li></ul><a class="btn" href="#contact" data-plan="System 10, $1,200/month">Choose System 10</a></article>
+    <article class="plan top"><h3>System 20, best fit</h3><p>Post all month</p><p class="big"><span class="count" data-n="$2,200">$2,200</span> <small>a month</small></p><p class="per">20 reels, $110 each</p><ul><li>Topics researched for you</li><li>20 scripts written, you approve them</li><li>AI avatar and voice</li><li>Advanced motion and sound design</li><li>2 revision rounds</li><li>Priority delivery</li></ul><a class="btn" href="#contact" data-plan="System 20, $2,200/month">Choose System 20</a></article>
+    <article class="plan"><h3>System 30</h3><p>Post every day</p><p class="big"><span class="count" data-n="$3,000">$3,000</span> <small>a month</small></p><p class="per">30 reels, $100 each</p><ul><li>Topics researched for you</li><li>30 scripts written, you approve them</li><li>AI avatar and voice</li><li>Advanced motion and sound design</li><li>2 revision rounds</li><li>Priority support</li></ul><a class="btn" href="#contact" data-plan="System 30, $3,000/month">Choose System 30</a></article>
+  </div>
+  <div class="plans" id="p-edit" role="tabpanel" aria-labelledby="t-edit" hidden>
+    <article class="plan"><h3>Basic</h3><p>Build consistency</p><p class="big"><span class="count" data-n="$800">$800</span> <small>a month</small></p><p class="per">10 talking-head reels</p><ul><li>Captions and clean pacing</li><li>Basic motion graphics</li><li>1 revision round</li><li>Standard delivery</li></ul><a class="btn" href="#contact" data-plan="Basic, $800/month">Choose Basic</a></article>
+    <article class="plan top"><h3>Growth, most popular</h3><p>Own the feed</p><p class="big"><span class="count" data-n="$1,800">$1,800</span> <small>a month</small></p><p class="per">20 talking-head reels</p><ul><li>Advanced editing and motion</li><li>Sound design</li><li>2 revision rounds</li><li>Priority delivery</li></ul><a class="btn" href="#contact" data-plan="Growth, $1,800/month">Choose Growth</a></article>
+    <article class="plan"><h3>Premium</h3><p>Full content engine</p><p class="big"><span class="count" data-n="$3,000">$3,000</span> <small>a month</small></p><p class="per">30 reels and 5 YouTube videos</p><ul><li>Advanced motion and sound</li><li>Clipping service</li><li>Priority support</li></ul><a class="btn" href="#contact" data-plan="Premium, $3,000/month">Choose Premium</a></article>
+  </div>
+  <div class="full"><div><h3>Only need the writing?</h3><p>Topics, hooks and full scripts for your channel, ready to record or send to your own avatar.</p></div><a class="btn" href="#contact" data-plan="Script writing only">Get a writing quote</a></div>
 
   <table class="vs"><thead><tr><th>A typical editor</th><th>Working with me</th></tr></thead><tbody>
     <tr><td>Just cuts footage</td><td>Story-focused editing</td></tr>
@@ -104,7 +128,7 @@
     <details open><summary>Do I need to film anything?</summary><p>Not for every video. With the AI avatar system, videos are generated from approved scripts. If you’d rather film, send the raw footage and I’ll edit it.</p></details>
     <details><summary>Do I approve scripts first?</summary><p>Yes. Nothing goes to avatar and voice generation until you’ve approved the script.</p></details>
     <details><summary>Can you handle YouTube as well?</summary><p>Yes. The Premium package includes 5 YouTube videos a month and clipping, and I design thumbnails too.</p></details>
-    <details><summary>How many revisions do I get?</summary><p>Basic includes 1 round and Growth includes 2. For Premium and the AI avatar system, we agree on it before starting.</p></details>
+    <details><summary>How many revisions do I get?</summary><p>Basic and System 10 include 1 round. Growth, System 20 and System 30 include 2. For Premium, we agree on it before starting.</p></details>
   </div>
 </div></section>
 
@@ -114,7 +138,7 @@
     <form id="form">
       <label>Your name<input id="f-name" name="name" required autocomplete="name"></label>
       <label>Your email<input id="f-email" name="email" type="email" required autocomplete="email"></label>
-      <label class="wide">Package<select id="f-plan" name="plan"><option>Not sure yet</option><option>AI avatar content system</option><option>Basic, $800/month</option><option>Growth, $1,800/month</option><option>Premium, $3,000/month</option></select></label>
+      <label class="wide">Package<select id="f-plan" name="plan"><option>Not sure yet</option><option>System 10, $1,200/month</option><option>System 20, $2,200/month</option><option>System 30, $3,000/month</option><option>Script writing only</option><option>Basic, $800/month</option><option>Growth, $1,800/month</option><option>Premium, $3,000/month</option></select></label>
       <label class="wide">Your channel and what you need<textarea id="f-brief" name="brief" rows="4" required placeholder="Channel link, videos per month, avatar or real footage"></textarea></label>
       <button class="btn hot wide" type="submit">Write the email</button>
       <p class="note wide">This opens your email app with everything filled in, addressed to <a href="mailto:kamrannouman6@gmail.com">kamrannouman6@gmail.com</a>. Or <a href="https://instagram.com/realll_kamran" target="_blank" rel="noopener">message me on Instagram</a>.</p>

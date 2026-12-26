@@ -10,19 +10,31 @@ const cover = ([id, title, views, file], cls, label) => file
   : `<a class="${cls}" data-ig="${id}" href="https://www.instagram.com/reel/${id}/" target="_blank" rel="noopener" aria-label="Play ${esc(title)}"><img src="assets/thumbnails/ai-${id}.jpg" alt="">${label}</a>`;
 const views = (n) => `<span class="count" data-n="${n}">${n}</span> views`;
 $("#wall").innerHTML = AI_REELS.map((r, i) => cover(r, `cam${i === 0 ? " on" : ""}`, `<em></em><b>${esc(r[1])}<small>${views(r[2])}</small></b><i></i>`)).join("");
-$("#latest").innerHTML = AI_LATEST.map((r) => cover(r, "fresh", `<em></em><b>${esc(r[1])}<small>${views(r[2])}</small></b>`)).join("");
+$("#hooks").innerHTML = AI_TOP.map((r) => `<article>${cover(r, "fresh", `<em></em><b hidden>${esc(r[1])}</b>`)}<div><h4>${esc(r[4])}</h4><p class="line">“${esc(r[1])}”</p><p>${esc(r[5])}</p><p class="big">${views(r[2])}</p></div></article>`).join("");
+
+/* One bar for every reel on the account */
+const num = (v) => parseFloat(v) * (v.endsWith("M") ? 1e6 : 1e3);
+const day = (d, o) => new Date(`${d}T12:00`).toLocaleDateString("en-GB", o);
+const most = Math.max(...AI_ALL.map((r) => num(r[2])));
+$("#chart").innerHTML = AI_ALL.map(([id, d, v], i) => `<a href="https://www.instagram.com/reel/${id}/" data-ig="${id}" data-i="${i}" target="_blank" rel="noopener" aria-label="${day(d, { day: "numeric", month: "long" })}, ${v} views"><i class="${num(v) >= 5e5 ? "hit" : ""}" style="height:${Math.max(1.2, num(v) / most * 100).toFixed(1)}%;transition-delay:${i * 14}ms"></i></a>`).join("");
+$("#axis").innerHTML = AI_ALL.map(([, d], i) => i === 0 || d.slice(0, 7) !== AI_ALL[i - 1][1].slice(0, 7) ? `<span style="left:${(i / AI_ALL.length * 100).toFixed(2)}%">${day(d, { month: "short" })}</span>` : "").join("");
+const read = $("#read"), hint = read.textContent;
+const tell = (e) => { const a = e.target.closest("[data-i]"); if (a) { const [, d, v] = AI_ALL[a.dataset.i]; read.textContent = `${day(d, { day: "numeric", month: "long" })}: ${v} views`; } };
+$("#chart").addEventListener("pointerover", tell);
+$("#chart").addEventListener("focusin", tell);
+$("#chart").addEventListener("pointerleave", () => { read.textContent = hint; });
 $("#clients").insertAdjacentHTML("beforeend", CLIENTS.map((c) => `<article class="client"><div class="who"><img src="assets/clients/${c.slug}/profile/avatar-full.jpg" alt="" loading="lazy"><h3>${esc(c.name)}</h3><p>${esc(c.copy)}</p><a class="text" href="${c.link}" target="_blank" rel="noopener">${esc(c.handle)}</a></div><div class="reels">${c.reels.map(([no, title]) => `<button type="button" class="reel" data-reel="${c.slug}/${no}" aria-label="Play ${esc(c.name)}: ${esc(title)}"><span>${loop(c.slug, no)}<em></em></span><small>${esc(title)}</small></button>`).join("")}</div></article>`).join(""));
 $("#mosaic").innerHTML = THUMBS.map(([id, src]) => `<a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener" aria-label="Watch this video on YouTube"><img src="${src}" alt="Thumbnail design" loading="lazy"></a>`).join("");
 
 /* Numbers count up when they come on screen: "1.4M" runs from 0 to 1.4 */
 const roll = (el) => {
-  const [, num, unit] = el.dataset.n.match(/^([\d.]+)(.*)$/);
+  const [, sign, raw, unit] = el.dataset.n.match(/^(\$?)([\d.,]+)(.*)$/), num = raw.replace(/,/g, "");
   if (calm) return;
   const end = +num, dec = (num.split(".")[1] || "").length, t0 = performance.now(), run = (el.run = (el.run || 0) + 1);
   const step = (t) => {
     if (el.run !== run) return;
     const p = Math.min(1, Math.max(0, (t - t0) / 1500));
-    el.textContent = p < 1 ? (end * (1 - (1 - p) ** 4)).toFixed(dec) + unit : el.dataset.n;
+    el.textContent = p < 1 ? sign + (end * (1 - (1 - p) ** 4)).toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + unit : el.dataset.n;
     if (p < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
@@ -31,6 +43,21 @@ const counted = new IntersectionObserver((entries) => entries.forEach((e) => {
   if (e.isIntersecting) { counted.unobserve(e.target); roll(e.target); }
 }), { threshold: 0.6 });
 document.querySelectorAll(".count").forEach((el) => counted.observe(el));
+
+const grown = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.remove("flat"); grown.disconnect(); } }), { threshold: 0.35 });
+if (!calm) { $("#chart").classList.add("flat"); grown.observe($("#chart")); }
+
+/* Plan tabs */
+const tabs = [...document.querySelectorAll("[role=tab]")];
+const openTab = (t) => tabs.forEach((x) => {
+  const on = x === t, panel = document.getElementById(x.getAttribute("aria-controls"));
+  x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; panel.hidden = !on;
+  if (on) panel.querySelectorAll(".count").forEach(roll);
+});
+tabs.forEach((t, i) => {
+  t.addEventListener("click", () => openTab(t));
+  t.addEventListener("keydown", (e) => { if (/Arrow(Left|Right)/.test(e.key)) { const n = tabs[(i + 1) % tabs.length]; openTab(n); n.focus(); } });
+});
 
 /* Loops only load and play while they are on screen */
 const seen = new IntersectionObserver((entries) => entries.forEach(({ target: v, isIntersecting }) => {
@@ -60,7 +87,7 @@ cams.forEach((c) => {
 wall.addEventListener("pointerleave", () => wall.classList.remove("hold"));
 
 /* Full reel player with sound */
-const ai = AI_REELS.concat(AI_LATEST).filter((r) => r[3]).map(([id, title]) => ({ key: `${AI_SLUG}/${id}`, src: `assets/clients/${AI_SLUG}/reels/reel-${id}.mp4`, poster: `assets/loops/${AI_SLUG}-${id}.jpg`, title }));
+const ai = AI_REELS.concat(AI_TOP).filter((r) => r[3]).map(([id, title]) => ({ key: `${AI_SLUG}/${id}`, src: `assets/clients/${AI_SLUG}/reels/reel-${id}.mp4`, poster: `assets/loops/${AI_SLUG}-${id}.jpg`, title }));
 const all = ai.concat(CLIENTS.flatMap((c) => c.reels.map(([no, title]) => ({ key: `${c.slug}/${no}`, src: `assets/clients/${c.slug}/reels/reel-${no}.mp4`, poster: `assets/loops/${c.slug}-${no}.jpg`, title: `${c.name}: ${title}` }))));
 const player = $("#player"), pv = $("#pvideo");
 let at = 0;
@@ -77,7 +104,7 @@ document.addEventListener("click", (e) => {
   if (insta && !inFrame && !e.metaKey && !e.ctrlKey) {
     e.preventDefault();
     player.classList.add("insta");
-    $("#ptitle").textContent = insta.querySelector("b").firstChild.textContent;
+    $("#ptitle").textContent = insta.querySelector("b")?.firstChild.textContent || insta.getAttribute("aria-label");
     ig.src = `https://www.instagram.com/reel/${insta.dataset.ig}/embed/`;
     player.showModal();
   }

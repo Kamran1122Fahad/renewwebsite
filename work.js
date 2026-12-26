@@ -27,16 +27,16 @@ const CLIENTS = [
 // assets/loops/talhareviews-ai-<code>.mp4 and .jpg
 const AI_SLUG = "talhareviews-ai";
 
-// Most viewed, shown in the hero
-const AI_REELS = [
-  ["Dfwo-R4N_oJ", "Family vlogging se paisa banao", "1.4M"],
-  ["Dfy7yxotu9R", "GTA 6 aane se pehle ye kaam seekh lo", "1.2M"],
-  ["DfjcBE6N_WR", "Sheru Bhai wali viral AI reels, sirf ek prompt se", "972K"],
-  ["Dfe0AHMtkta", "Rs 13,000 WhatsApp message scam warning", "653K"],
+// Most viewed, used in the case study: the last item is what the hook does
+const AI_TOP = [
+  ["Dfwo-R4N_oJ", "Family vlogging se paisa banao", "1.4M", false, "Starts from a habit", "People already watch family vlogs. The hook turns that into a way to earn."],
+  ["Dfy7yxotu9R", "GTA 6 aane se pehle ye kaam seekh lo", "1.2M", false, "Uses a deadline", "GTA 6 was three days away, so there was a reason to watch today."],
+  ["DfjcBE6N_WR", "Sheru Bhai wali viral AI reels, sirf ek prompt se", "972K", false, "Teaches a trend", "Everyone had seen the lion reels. This one shows how to make them."],
+  ["Dfe0AHMtkta", "Rs 13,000 WhatsApp message scam warning", "653K", false, "Warns first", "A message was going around on WhatsApp. The reel says what to do before you tap."],
 ];
 
-// Newest first
-const AI_LATEST = [
+// Newest first, shown in the hero
+const AI_REELS = [
   ["DhQSBi9tD1a", "Claude just got scary good", "41.3K"],
   ["DhKo3jKNxob", "ChatGPT cooked your privacy", "46.6K"],
   ["DhF4wAONkXY", "This Claude skill runs my YouTube channel", "91.9K"],
@@ -83,4 +83,77 @@ const THUMBS = [
   ["OuJGN5ZfxCQ", "assets/clients/talha-reviews/youtube/OuJGN5ZfxCQ.jpg"],
   ["5HoJM_Jdrjg", "assets/clients/talha-reviews/youtube/5HoJM_Jdrjg.jpg"],
   ["1mzgjj4awEM", "assets/clients/rehan-scales/youtube/1mzgjj4awEM.jpg"],
+];
+
+// Every reel on the account when last checked (26 Dec 2026): [Instagram code, date, views]
+const AI_ALL = [
+  ["Da8C5GEtd7u", "2026-07-18", "306K"],
+  ["Da-UUsKNrrl", "2026-07-19", "241K"],
+  ["DbA4IXltgTJ", "2026-07-20", "64.7K"],
+  ["DbDUl4HtTj7", "2026-07-21", "43.3K"],
+  ["DbL2gu8NWfc", "2026-07-24", "67K"],
+  ["DbidXRGtuqC", "2026-08-02", "102K"],
+  ["DbsX_qUs8oE", "2026-08-06", "205K"],
+  ["DcgWb6sTzXq", "2026-08-26", "42.1K"],
+  ["Dck3fXCTp8S", "2026-08-28", "104K"],
+  ["DcqEPMezIib", "2026-08-30", "69.2K"],
+  ["Dd88fTDz-ax", "2026-10-01", "155K"],
+  ["Dd_dVyWzkdN", "2026-10-02", "132K"],
+  ["DeCPH1yTDec", "2026-10-03", "334K"],
+  ["DeBpc6OzpRK", "2026-10-03", "17.5K"],
+  ["DeExGwzz4b3", "2026-10-04", "169K"],
+  ["DeEeUuJzm4p", "2026-10-04", "35.1K"],
+  ["DeHXEGtTMZk", "2026-10-05", "39.4K"],
+  ["DeJ0pNAT83d", "2026-10-06", "33.6K"],
+  ["DeMKleOzw2Z", "2026-10-07", "65.4K"],
+  ["DeOvxI3zTsO", "2026-10-08", "67.9K"],
+  ["DeRiMLQtZ2m", "2026-10-09", "73.7K"],
+  ["DeW3tvaT_BN", "2026-10-11", "1.5M"],
+  ["DeZeUCFoHCp", "2026-10-12", "196K"],
+  ["DeY15rOtA9S", "2026-10-12", "71.6K"],
+  ["DebplqLIerX", "2026-10-13", "472K"],
+  ["DejbxmZNIIX", "2026-10-16", "100K"],
+  ["DemePPTNtQA", "2026-10-17", "57.1K"],
+  ["Deyog9RtZr5", "2026-10-22", "20.8K"],
+  ["De1d0SDtP6Q", "2026-10-23", "47.2K"],
+  ["De4MititSd2", "2026-10-24", "506K"],
+  ["De3c95ZtUuf", "2026-10-24", "23.2K"],
+  ["De6h9MAN4gW", "2026-10-25", "122K"],
+  ["De9SZn0t1xz", "2026-10-26", "310K"],
+  ["De_Xm9pzxI6", "2026-10-27", "24K"],
+  ["DfHslxVtj2J", "2026-10-30", "110K"],
+  ["DfW_doCt_qb", "2026-11-05", "330K"],
+  ["DfZiJHNtu-R", "2026-11-06", "236K"],
+  ["DfcJe6INsBW", "2026-11-07", "513K"],
+  ["Dfe0AHMtkta", "2026-11-08", "653K"],
+  ["DfhmKU0Nklq", "2026-11-09", "63.9K"],
+  ["DfkCZTKtD2N", "2026-11-10", "46.7K"],
+  ["Dfj0xFata-z", "2026-11-10", "55.7K"],
+  ["DfjcBE6N_WR", "2026-11-10", "972K"],
+  ["DfmtfqptEQZ", "2026-11-11", "38.1K"],
+  ["DfmE1uoN4Fz", "2026-11-11", "44.9K"],
+  ["Dfwo-R4N_oJ", "2026-11-15", "1.4M"],
+  ["DfwLkalNNre", "2026-11-15", "596K"],
+  ["Dfy7yxotu9R", "2026-11-16", "1.2M"],
+  ["Df1c8y0NkGX", "2026-11-17", "141K"],
+  ["Df4zZ0FzRzv", "2026-11-18", "138K"],
+  ["DgAZRp6Niro", "2026-11-21", "226K"],
+  ["DgCkR4QtqWN", "2026-11-22", "53.9K"],
+  ["DgKjcgutJfV", "2026-11-25", "51.6K"],
+  ["DgMwUJetkfm", "2026-11-26", "60.2K"],
+  ["DgSMmE3tFnj", "2026-11-28", "66.9K"],
+  ["DgUqnOEtS9Z", "2026-11-29", "42.9K"],
+  ["DgZg7Ryt_6Z", "2026-12-01", "81.8K"],
+  ["DgiFqM8NKwE", "2026-12-04", "36.5K"],
+  ["Dghxtk_twS-", "2026-12-04", "26.3K"],
+  ["Dgm0fumIKlZ", "2026-12-06", "182K"],
+  ["DgrwWXZMcSZ", "2026-12-08", "208K"],
+  ["DgxbRNXt7rF", "2026-12-10", "56.2K"],
+  ["Dg0FPdzNi2i", "2026-12-11", "40.8K"],
+  ["Dg2P7JxtX3d", "2026-12-12", "42.1K"],
+  ["Dg40d2-tc9B", "2026-12-13", "45.1K"],
+  ["DhAndgltogs", "2026-12-16", "92.1K"],
+  ["DhF4wAONkXY", "2026-12-18", "91.9K"],
+  ["DhKo3jKNxob", "2026-12-20", "46.6K"],
+  ["DhQSBi9tD1a", "2026-12-22", "41.3K"],
 ];
