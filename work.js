@@ -21,10 +21,10 @@ const CLIENTS = [
     reels: [["01", "Commercial storytelling, retention edit"], ["02", "Story-led vertical production"]] },
 ];
 
-// Reels in the hero wall, left to right: [client slug, reel number]
-const HERO = [["fahad-films", "01"], ["mr-falex", "01"], ["talha-reviews", "03"], ["rehan-scales", "01"], ["mr-falex", "02"]];
-
-// Talha Reviews AI reels: [Instagram code, title, views]
+// Talha Reviews AI reels, shown first in the hero: [Instagram code, title, views, file]
+// Set file to true once the video is in assets/clients/talhareviews-ai/reels/reel-<code>.mp4
+// and its loop and first frame are in assets/loops/talhareviews-ai-<code>.mp4 and .jpg
+const AI_SLUG = "talhareviews-ai";
 const AI_REELS = [
   ["DemePPTNtQA", "Clone any paid app for free", "53.4K"],
   ["De1d0SDtP6Q", "Claude Duet: AI that works while you sleep", "44.7K"],

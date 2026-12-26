@@ -3,11 +3,15 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const loop = (slug, no) => `<img src="assets/loops/${slug}-${no}.jpg" alt="" loading="lazy"><video muted loop playsinline preload="none" data-src="assets/loops/${slug}-${no}.mp4"></video>`;
-const nameOf = (slug) => CLIENTS.find((c) => c.slug === slug).name;
 
 /* Render the work from work.js */
-$("#wall").innerHTML = HERO.map(([slug, no], i) => `<button type="button" class="cam${i === 0 ? " on" : ""}" data-reel="${slug}/${no}" aria-label="Play ${esc(nameOf(slug))} reel with sound">${loop(slug, no)}<b>${esc(nameOf(slug))}</b><i></i></button>`).join("");
-$("#ig").innerHTML = AI_REELS.map(([id, title, views]) => `<a href="https://www.instagram.com/reel/${id}/" target="_blank" rel="noopener"><img src="assets/thumbnails/ai-${id}.jpg" alt="" loading="lazy"><strong>${esc(title)}</strong><small>${views} views</small></a>`).join("");
+// A reel with "file" plays here with sound. Without one, its cover links to Instagram.
+$("#wall").innerHTML = AI_REELS.map(([id, title, views, file], i) => {
+  const label = `<b>${esc(title)}<small>${views} views</small></b><i></i>`, on = i === 0 ? " on" : "";
+  return file
+    ? `<button type="button" class="cam${on}" data-reel="${AI_SLUG}/${id}" aria-label="Play ${esc(title)} with sound">${loop(AI_SLUG, id)}${label}</button>`
+    : `<a class="cam${on}" href="https://www.instagram.com/reel/${id}/" target="_blank" rel="noopener" aria-label="Watch ${esc(title)} on Instagram"><img src="assets/thumbnails/ai-${id}.jpg" alt="">${label}</a>`;
+}).join("");
 $("#clients").insertAdjacentHTML("beforeend", CLIENTS.map((c) => `<article class="client"><div class="who"><img src="assets/clients/${c.slug}/profile/avatar-full.jpg" alt="" loading="lazy"><h3>${esc(c.name)}</h3><p>${esc(c.copy)}</p><a class="text" href="${c.link}" target="_blank" rel="noopener">${esc(c.handle)}</a></div><div class="reels">${c.reels.map(([no, title]) => `<button type="button" class="reel" data-reel="${c.slug}/${no}" aria-label="Play ${esc(c.name)}: ${esc(title)}"><span>${loop(c.slug, no)}<em></em></span><small>${esc(title)}</small></button>`).join("")}</div></article>`).join(""));
 $("#mosaic").innerHTML = THUMBS.map(([id, src]) => `<a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener" aria-label="Watch this video on YouTube"><img src="${src}" alt="Thumbnail design" loading="lazy"></a>`).join("");
 
@@ -35,7 +39,8 @@ cams.forEach((c) => {
 wall.addEventListener("pointerleave", () => wall.classList.remove("hold"));
 
 /* Full reel player with sound */
-const all = CLIENTS.flatMap((c) => c.reels.map(([no, title]) => ({ key: `${c.slug}/${no}`, src: `assets/clients/${c.slug}/reels/reel-${no}.mp4`, poster: `assets/loops/${c.slug}-${no}.jpg`, title: `${c.name}: ${title}` })));
+const ai = AI_REELS.filter((r) => r[3]).map(([id, title]) => ({ key: `${AI_SLUG}/${id}`, src: `assets/clients/${AI_SLUG}/reels/reel-${id}.mp4`, poster: `assets/loops/${AI_SLUG}-${id}.jpg`, title }));
+const all = ai.concat(CLIENTS.flatMap((c) => c.reels.map(([no, title]) => ({ key: `${c.slug}/${no}`, src: `assets/clients/${c.slug}/reels/reel-${no}.mp4`, poster: `assets/loops/${c.slug}-${no}.jpg`, title: `${c.name}: ${title}` }))));
 const player = $("#player"), pv = $("#pvideo");
 let at = 0;
 const show = (i) => {
