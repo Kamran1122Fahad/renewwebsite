@@ -21,15 +21,28 @@ const CLIENTS = [
     reels: [["01", "Commercial storytelling, retention edit"], ["02", "Story-led vertical production"]] },
 ];
 
-// Talha Reviews AI reels, shown first in the hero: [Instagram code, title, views, file]
-// Set file to true once the video is in assets/clients/talhareviews-ai/reels/reel-<code>.mp4
-// and its loop and first frame are in assets/loops/talhareviews-ai-<code>.mp4 and .jpg
+// Talha Reviews AI reels: [Instagram code, title, views, file]
+// They play on the site in Instagram's own player. To use your own video file instead, set
+// file to true and add assets/clients/talhareviews-ai/reels/reel-<code>.mp4 plus
+// assets/loops/talhareviews-ai-<code>.mp4 and .jpg
 const AI_SLUG = "talhareviews-ai";
+
+// Most viewed, shown in the hero
 const AI_REELS = [
-  ["DemePPTNtQA", "Clone any paid app for free", "53.4K"],
-  ["De1d0SDtP6Q", "Claude Duet: AI that works while you sleep", "44.7K"],
-  ["DfmE1uoN4Fz", "iPhone users ke liye zaroori warning", "40.9K"],
-  ["DfmtfqptEQZ", "Adobe MAX 2026: ek click mein editing", "34.6K"],
+  ["Dfwo-R4N_oJ", "Family vlogging se paisa banao", "1.4M"],
+  ["Dfy7yxotu9R", "GTA 6 aane se pehle ye kaam seekh lo", "1.2M"],
+  ["DfjcBE6N_WR", "Sheru Bhai wali viral AI reels, sirf ek prompt se", "972K"],
+  ["Dfe0AHMtkta", "Rs 13,000 WhatsApp message scam warning", "653K"],
+];
+
+// Newest first
+const AI_LATEST = [
+  ["DhQSBi9tD1a", "Claude just got scary good", "41.3K"],
+  ["DhKo3jKNxob", "ChatGPT cooked your privacy", "46.6K"],
+  ["DhF4wAONkXY", "This Claude skill runs my YouTube channel", "91.9K"],
+  ["DhAndgltogs", "ChatGPT 6.3 Astra is getting scary", "92.1K"],
+  ["Dg40d2-tc9B", "ChatGPT edited my entire YouTube video", "45.1K"],
+  ["Dg2P7JxtX3d", "ChatGPT ka naya update sab kuch badal dega", "42.1K"],
 ];
 
 // YouTube videos: [id, title, views]

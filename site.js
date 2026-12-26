@@ -5,15 +5,32 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const loop = (slug, no) => `<img src="assets/loops/${slug}-${no}.jpg" alt="" loading="lazy"><video muted loop playsinline preload="none" data-src="assets/loops/${slug}-${no}.mp4"></video>`;
 
 /* Render the work from work.js */
-// A reel with "file" plays here with sound. Without one, its cover links to Instagram.
-$("#wall").innerHTML = AI_REELS.map(([id, title, views, file], i) => {
-  const label = `<b>${esc(title)}<small>${views} views</small></b><i></i>`, on = i === 0 ? " on" : "";
-  return file
-    ? `<button type="button" class="cam${on}" data-reel="${AI_SLUG}/${id}" aria-label="Play ${esc(title)} with sound">${loop(AI_SLUG, id)}${label}</button>`
-    : `<a class="cam${on}" href="https://www.instagram.com/reel/${id}/" target="_blank" rel="noopener" aria-label="Watch ${esc(title)} on Instagram"><img src="assets/thumbnails/ai-${id}.jpg" alt="">${label}</a>`;
-}).join("");
+const cover = ([id, title, views, file], cls, label) => file
+  ? `<button type="button" class="${cls}" data-reel="${AI_SLUG}/${id}" aria-label="Play ${esc(title)}">${loop(AI_SLUG, id)}${label}</button>`
+  : `<a class="${cls}" data-ig="${id}" href="https://www.instagram.com/reel/${id}/" target="_blank" rel="noopener" aria-label="Play ${esc(title)}"><img src="assets/thumbnails/ai-${id}.jpg" alt="">${label}</a>`;
+const views = (n) => `<span class="count" data-n="${n}">${n}</span> views`;
+$("#wall").innerHTML = AI_REELS.map((r, i) => cover(r, `cam${i === 0 ? " on" : ""}`, `<em></em><b>${esc(r[1])}<small>${views(r[2])}</small></b><i></i>`)).join("");
+$("#latest").innerHTML = AI_LATEST.map((r) => cover(r, "fresh", `<em></em><b>${esc(r[1])}<small>${views(r[2])}</small></b>`)).join("");
 $("#clients").insertAdjacentHTML("beforeend", CLIENTS.map((c) => `<article class="client"><div class="who"><img src="assets/clients/${c.slug}/profile/avatar-full.jpg" alt="" loading="lazy"><h3>${esc(c.name)}</h3><p>${esc(c.copy)}</p><a class="text" href="${c.link}" target="_blank" rel="noopener">${esc(c.handle)}</a></div><div class="reels">${c.reels.map(([no, title]) => `<button type="button" class="reel" data-reel="${c.slug}/${no}" aria-label="Play ${esc(c.name)}: ${esc(title)}"><span>${loop(c.slug, no)}<em></em></span><small>${esc(title)}</small></button>`).join("")}</div></article>`).join(""));
 $("#mosaic").innerHTML = THUMBS.map(([id, src]) => `<a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener" aria-label="Watch this video on YouTube"><img src="${src}" alt="Thumbnail design" loading="lazy"></a>`).join("");
+
+/* Numbers count up when they come on screen: "1.4M" runs from 0 to 1.4 */
+const roll = (el) => {
+  const [, num, unit] = el.dataset.n.match(/^([\d.]+)(.*)$/);
+  if (calm) return;
+  const end = +num, dec = (num.split(".")[1] || "").length, t0 = performance.now(), run = (el.run = (el.run || 0) + 1);
+  const step = (t) => {
+    if (el.run !== run) return;
+    const p = Math.min(1, Math.max(0, (t - t0) / 1500));
+    el.textContent = p < 1 ? (end * (1 - (1 - p) ** 4)).toFixed(dec) + unit : el.dataset.n;
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+};
+const counted = new IntersectionObserver((entries) => entries.forEach((e) => {
+  if (e.isIntersecting) { counted.unobserve(e.target); roll(e.target); }
+}), { threshold: 0.6 });
+document.querySelectorAll(".count").forEach((el) => counted.observe(el));
 
 /* Loops only load and play while they are on screen */
 const seen = new IntersectionObserver((entries) => entries.forEach(({ target: v, isIntersecting }) => {
@@ -27,7 +44,11 @@ document.querySelectorAll("video[data-src]").forEach((v) => seen.observe(v));
 /* Hero wall cuts from one camera to the next when its bar fills up */
 const wall = $("#wall");
 const cams = [...wall.children];
-const cutTo = (cam) => cams.forEach((c) => c.classList.toggle("on", c === cam));
+const cutTo = (cam) => {
+  if (cam.classList.contains("on")) return;
+  cams.forEach((c) => c.classList.toggle("on", c === cam));
+  roll(cam.querySelector(".count"));
+};
 wall.addEventListener("animationend", (e) => {
   const shown = cams.filter((c) => c.offsetWidth);
   cutTo(shown[(shown.indexOf(e.target.closest(".cam")) + 1) % shown.length]);
@@ -39,7 +60,7 @@ cams.forEach((c) => {
 wall.addEventListener("pointerleave", () => wall.classList.remove("hold"));
 
 /* Full reel player with sound */
-const ai = AI_REELS.filter((r) => r[3]).map(([id, title]) => ({ key: `${AI_SLUG}/${id}`, src: `assets/clients/${AI_SLUG}/reels/reel-${id}.mp4`, poster: `assets/loops/${AI_SLUG}-${id}.jpg`, title }));
+const ai = AI_REELS.concat(AI_LATEST).filter((r) => r[3]).map(([id, title]) => ({ key: `${AI_SLUG}/${id}`, src: `assets/clients/${AI_SLUG}/reels/reel-${id}.mp4`, poster: `assets/loops/${AI_SLUG}-${id}.jpg`, title }));
 const all = ai.concat(CLIENTS.flatMap((c) => c.reels.map(([no, title]) => ({ key: `${c.slug}/${no}`, src: `assets/clients/${c.slug}/reels/reel-${no}.mp4`, poster: `assets/loops/${c.slug}-${no}.jpg`, title: `${c.name}: ${title}` }))));
 const player = $("#player"), pv = $("#pvideo");
 let at = 0;
@@ -49,7 +70,17 @@ const show = (i) => {
   $("#ptitle").textContent = all[at].title;
   pv.play().catch(() => {});
 };
+const ig = $("#pig");
+const inFrame = window.self !== window.top; // previews block Instagram's player, so the link opens Instagram there
 document.addEventListener("click", (e) => {
+  const insta = e.target.closest("[data-ig]");
+  if (insta && !inFrame && !e.metaKey && !e.ctrlKey) {
+    e.preventDefault();
+    player.classList.add("insta");
+    $("#ptitle").textContent = insta.querySelector("b").firstChild.textContent;
+    ig.src = `https://www.instagram.com/reel/${insta.dataset.ig}/embed/`;
+    player.showModal();
+  }
   const reel = e.target.closest("[data-reel]");
   if (reel) { player.showModal(); show(all.findIndex((r) => r.key === reel.dataset.reel)); }
   const plan = e.target.closest("[data-plan]");
@@ -59,7 +90,7 @@ $("#pprev").onclick = () => show(at - 1);
 $("#pnext").onclick = () => show(at + 1);
 $("#pclose").onclick = () => player.close();
 player.addEventListener("click", (e) => { if (e.target === player) player.close(); });
-player.addEventListener("close", () => { pv.pause(); pv.removeAttribute("src"); pv.load(); });
+player.addEventListener("close", () => { player.classList.remove("insta"); ig.removeAttribute("src"); pv.pause(); pv.removeAttribute("src"); pv.load(); });
 
 /* YouTube screen */
 const screen = $("#screen");
