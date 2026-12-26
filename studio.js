@@ -244,7 +244,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, board
     try {
       const { scene: o } = await gltf.parseAsync(await (await fetch(`assets/room/${name}.glb`)).arrayBuffer(), "");
       const b = new T.Box3().setFromObject(o), k = height / (b.max.y - b.min.y); o.scale.setScalar(k); o.position.set(x, y - b.min.y * k, z); o.rotation.y = ry;
-      o.traverse((m) => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; m.userData.act = ""; if (m.material.map) m.material.map.anisotropy = 8; } }); scene.add(o); busy = performance.now(); return o;
+      o.traverse((m) => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; m.raycast = () => {}; if (m.material.map) m.material.map.anisotropy = 8; } }); scene.add(o); busy = performance.now(); return o;
     } catch (e) { console.warn("Room model skipped:", name, e); }
   };
   model("plant", 2.02, 0, -1.2, 1.35, 0.6); ao(2.02, -1.2, 0.9, 0.9);
