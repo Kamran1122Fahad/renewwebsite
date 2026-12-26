@@ -341,3 +341,7 @@ header .btn{background:#fffaf080;box-shadow:var(--edge),0 4px 14px #2b2a2817}hea
 .vol input{appearance:none;-webkit-appearance:none;width:150px;min-height:0;height:6px;padding:0;border-radius:9px;background:#fffaf066;cursor:pointer}
 .vol input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fffaf0;box-shadow:0 2px 8px #0008}.vol input::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:#fffaf0}
 .vol b{min-width:3.2em;font-variant-numeric:tabular-nums}
+
+/* minimal pass */
+.hooks h4{font-size:20px}.hooks .big{margin-top:4px}.client{align-items:center}.who h3{margin-bottom:4px}
+.steps li{padding:14px 18px}.track{margin-top:22px}.axis+*{margin-top:0}

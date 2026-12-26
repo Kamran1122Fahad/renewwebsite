@@ -10,7 +10,7 @@ const cover = ([id, title, views, file], cls, label) => file
   : `<a class="${cls}" data-ig="${id}" href="https://www.instagram.com/reel/${id}/" target="_blank" rel="noopener" aria-label="Play ${esc(title)}"><img src="assets/thumbnails/ai-${id}.jpg" alt="">${label}</a>`;
 const views = (n) => `<span class="count" data-n="${n}">${n}</span> views`;
 $("#wall").innerHTML = AI_REELS.map((r, i) => cover(r, `cam${i === 0 ? " on" : ""}`, `<em></em><b>${esc(r[1])}<small>${views(r[2])}</small></b><i></i>`)).join("");
-$("#hooks").innerHTML = AI_TOP.map((r) => `<article>${cover(r, "fresh", `<em></em><b hidden>${esc(r[1])}</b>`)}<div><h4>${esc(r[4])}</h4><p class="line">“${esc(r[1])}”</p><p>${esc(r[5])}</p><p class="big">${views(r[2])}</p></div></article>`).join("");
+$("#hooks").innerHTML = AI_TOP.map((r) => `<article>${cover(r, "fresh", `<em></em><b hidden>${esc(r[1])}</b>`)}<div><h4>${esc(r[4])}</h4><p class="big">${views(r[2])}</p></div></article>`).join("");
 
 /* One bar for every reel on the account */
 const num = (v) => parseFloat(v) * (v.endsWith("M") ? 1e6 : 1e3);
@@ -23,7 +23,7 @@ const tell = (e) => { const a = e.target.closest("[data-i]"); if (a) { const [, 
 $("#chart").addEventListener("pointerover", tell);
 $("#chart").addEventListener("focusin", tell);
 $("#chart").addEventListener("pointerleave", () => { read.textContent = hint; });
-$("#clients").insertAdjacentHTML("beforeend", CLIENTS.map((c) => `<article class="client"><div class="who"><img src="assets/clients/${c.slug}/profile/avatar-full.jpg" alt="" loading="lazy"><h3>${esc(c.name)}</h3><p>${esc(c.copy)}</p><a class="text" href="${c.link}" target="_blank" rel="noopener">${esc(c.handle)}</a></div><div class="reels">${c.reels.map(([no, title]) => `<button type="button" class="reel" data-reel="${c.slug}/${no}" aria-label="Play ${esc(c.name)}: ${esc(title)}"><span>${loop(c.slug, no)}<em></em></span><small>${esc(title)}</small></button>`).join("")}</div></article>`).join(""));
+$("#clients").insertAdjacentHTML("beforeend", CLIENTS.map((c) => `<article class="client"><div class="who"><img src="assets/clients/${c.slug}/profile/avatar-full.jpg" alt="" loading="lazy"><h3>${esc(c.name)}</h3><a class="text" href="${c.link}" target="_blank" rel="noopener">${esc(c.handle)}</a></div><div class="reels">${c.reels.map(([no, title]) => `<button type="button" class="reel" data-reel="${c.slug}/${no}" aria-label="Play ${esc(c.name)}: ${esc(title)}"><span>${loop(c.slug, no)}<em></em></span></button>`).join("")}</div></article>`).join(""));
 $("#mosaic").innerHTML = THUMBS.map(([id, src]) => `<a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener" aria-label="Watch this video on YouTube"><img src="${src}" alt="Thumbnail design" loading="lazy"></a>`).join("");
 
 /* Plans: the list, the form options and the picked plan all come from PLANS */
@@ -183,8 +183,8 @@ const studioReels = [
   ...CLIENTS.slice(1).flatMap((c) => c.reels.map(([no, title]) => clip(c.slug, c.name, no, title))),
 ];
 const ready = import("./studio.js").then((m) => m.startStudio({
-  plans: PLANS, films: FILMS, reels: studioReels, diaries: DIARIES, boards: BOARDS, calm, inFrame, book: toForm,
-  reviews: REVIEWS.filter((r) => r.text || r.views || SHOW_EMPTY_NOTES).map((r) => ({ ...r, wait: SHOW_EMPTY_NOTES })),
+  plans: PLANS, films: FILMS, reels: studioReels, diaries: DIARIES, progress: PROGRESS, calm, inFrame, book: toForm,
+  reviews: REVIEWS.some((r) => r.text) ? REVIEWS.filter((r) => r.text) : MY_NOTES, own: !REVIEWS.some((r) => r.text),
   playReel: (id, title) => {
     const a = Object.assign(document.createElement("a"), { href: `https://www.instagram.com/reel/${id}/`, target: "_blank", rel: "noopener", hidden: true });
     a.dataset.ig = id; a.setAttribute("aria-label", title); document.body.append(a); a.click(); a.remove();

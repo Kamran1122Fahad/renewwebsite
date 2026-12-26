@@ -161,14 +161,14 @@ const AI_ALL = [
 // Plans shown in the drawer, the plan list and the booking form
 const PLANS = {
   system: { pack: "Full system", note: "Writing, AI avatar and editing", cards: [
-    { name: "System 10", price: "$1,200", per: "10 reels, $120 each", items: ["Topics researched for you", "10 scripts, you approve them", "AI avatar and voice", "Captions and basic motion", "1 revision round"] },
-    { name: "System 20", price: "$2,200", per: "20 reels, $110 each", items: ["Topics researched for you", "20 scripts, you approve them", "AI avatar and voice", "Advanced motion and sound", "2 revision rounds", "Priority delivery"] },
-    { name: "System 30", price: "$3,000", per: "30 reels, $100 each", items: ["Topics researched for you", "30 scripts, you approve them", "AI avatar and voice", "Advanced motion and sound", "2 revision rounds", "Priority support"] },
+    { name: "System 10", price: "$1,200", per: "10 reels, $120 each", items: ["Topics and scripts", "AI avatar and voice", "Captions, basic motion", "1 revision round"] },
+    { name: "System 20", price: "$2,200", per: "20 reels, $110 each", items: ["Topics and scripts", "AI avatar and voice", "Advanced motion, sound", "2 revision rounds", "Priority delivery"] },
+    { name: "System 30", price: "$3,000", per: "30 reels, $100 each", items: ["Topics and scripts", "AI avatar and voice", "Advanced motion, sound", "2 revision rounds", "Priority support"] },
   ] },
   edit: { pack: "Edit only", note: "You film, I edit", cards: [
-    { name: "Basic", price: "$800", per: "10 talking-head reels", items: ["Captions and clean pacing", "Basic motion graphics", "1 revision round", "Standard delivery"] },
-    { name: "Growth", price: "$1,800", per: "20 talking-head reels", items: ["Advanced editing and motion", "Sound design", "2 revision rounds", "Priority delivery"] },
-    { name: "Premium", price: "$3,000", per: "30 reels and 5 YouTube videos", items: ["Advanced motion and sound", "Clipping service", "Priority support"] },
+    { name: "Basic", price: "$800", per: "10 talking-head reels", items: ["Captions, clean pacing", "Basic motion", "1 revision round", "Standard delivery"] },
+    { name: "Growth", price: "$1,800", per: "20 talking-head reels", items: ["Advanced motion", "Sound design", "2 revision rounds", "Priority delivery"] },
+    { name: "Premium", price: "$3,000", per: "30 reels, 5 YouTube videos", items: ["Advanced motion, sound", "Clipping", "Priority support"] },
   ] },
 };
 
@@ -202,22 +202,27 @@ const DIARIES = [
     shots: ["assets/loops/fahad-films-01.jpg", "assets/loops/fahad-films-02.jpg"] },
 ];
 
-// The dashboard on the laptop, one page for each client. Built from the lists above.
+// The laptop: one overall progress screen. The curve adds up AI_ALL by posting date.
 const viewsOf = (v) => parseFloat(v) * (v.endsWith("M") ? 1e6 : 1e3);
-const BOARDS = DIARIES.map((d) => ({
-  name: d.name, note: `${d.handle}, ${d.tag}`, kpis: d.stats, shots: d.shots,
-  ...(d.slug === "talhareviews-ai" ? { title: "Views on every reel, July to December", bars: AI_ALL.map((r) => viewsOf(r[2])) }
-    : d.slug === "talha-reviews" ? { title: "Views on each YouTube video", bars: FILMS.map((f) => viewsOf(f[2])) }
-    : { title: "Latest work" }),
-}));
+const PROGRESS = {
+  big: ["100M+", "views on my edits"],
+  small: [["1.7M", "top video"], ["1.5M", "top reel"], ["13.8M", "AI reels"]],
+  curve: AI_ALL.map((r) => [r[1], viewsOf(r[2])]),
+};
 
-// Sticky notes on the studio wall: what clients think of the editing, in their own words.
-// "text" must only hold words the client really sent. While it is empty the note says
-// "review goes here" if SHOW_EMPTY_NOTES is true. Set that to false before going live.
-const SHOW_EMPTY_NOTES = true;
+// Sticky notes on the studio wall. As soon as one review has text, the wall shows only real reviews.
+// "text" must hold words the client really sent.
 const REVIEWS = [
   { name: "Talha Reviews", text: "" },
   { name: "Rehan Scales", text: "" },
   { name: "Mr Falex", text: "" },
   { name: "Fahad Films", text: "" },
+];
+// Until then: Kamran's own notes, in his own voice.
+const MY_NOTES = [
+  { name: "Hook first", text: "If the first 3 seconds are weak, I cut again." },
+  { name: "Story first", text: "Every cut has a job. No random effects." },
+  { name: "Your call", text: "You approve the script before I make the video." },
+  { name: "By hand", text: "AI helps. The final edit is always mine." },
+  { name: "Your brand", text: "Your edits should look like you, not like a template." },
 ];

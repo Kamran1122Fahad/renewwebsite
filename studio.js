@@ -11,7 +11,7 @@ const INK = "#2B2A28", CREAM = "#EFE7D3", MID = "#8b8475", GLOW = ["#ffe2ae", "#
 const $ = (s) => document.querySelector(s);
 const V = (x, y, z) => new T.Vector3(x, y, z);
 
-export async function startStudio({ plans, films, reels, diaries, reviews, boards, calm, inFrame, book, playReel }) {
+export async function startStudio({ plans, films, reels, diaries, reviews, own, progress, calm, inFrame, book, playReel }) {
   await Promise.all(["700 60px Archivo", "500 30px Archivo", "700 40px Caveat"].map((f) => document.fonts.load(f)));
   const canvas = $("#stage"), box = $("#studio"), lite = innerWidth < 760 || navigator.hardwareConcurrency < 4;
   const gl = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
@@ -290,29 +290,37 @@ export async function startStudio({ plans, films, reels, diaries, reviews, board
     });
     mainM.needsUpdate = true;
   }
-  // The laptop: a live dashboard, one page for each client
-  let leaf2 = 0, macT = calm ? 1 : 0;
+  // The laptop: one calm screen with the overall progress
+  let macT = calm ? 1 : 0;
   const macC = document.createElement("canvas"); macC.width = lite ? 1120 : 1600; macC.height = macC.width / 1.6;
   const mg = macC.getContext("2d"), macTex = new T.CanvasTexture(macC); macTex.colorSpace = T.SRGBColorSpace; macTex.anisotropy = 8; macM.map = macTex;
   mg.type = (size, weight = 700, wide = true) => { mg.font = `${weight} ${size}px Archivo, Arial, sans-serif`; if ("fontStretch" in mg) mg.fontStretch = wide ? "expanded" : "normal"; };
-  const macPics = {};
-  boards.forEach((b, i) => Promise.all((b.shots || []).map(picture)).then((im) => { macPics[i] = im; if (i === leaf2) drawMac(macT); }));
-  const countTo = (n, p) => { const m = String(n).match(/^([\d.]+)(.*)$/); if (!m || p >= 1) return n; const d = (m[1].split(".")[1] || "").length; return (parseFloat(m[1]) * p).toFixed(d) + m[2]; };
+  const months = [], total = progress.curve.reduce((a, c) => a + c[1], 0);
+  { let sum = 0; const t0 = +new Date(progress.curve[0][0]), t1 = +new Date(progress.curve.at(-1)[0]); progress.curve.forEach(([d, v]) => { sum += v; months.push([(+new Date(d) - t0) / (t1 - t0), sum / total]); }); }
+  const countTo = (n, p) => { const m = String(n).match(/^([\d.]+)([MK+]*)$/); if (!m || p >= 1) return n; return (parseFloat(m[1]) * p).toFixed((m[1].split(".")[1] || "").length) + m[2]; };
   function drawMac(p) {
-    const g = mg, b = boards[leaf2], e = 1 - (1 - p) ** 3; g.setTransform(macC.width / 1600, 0, 0, macC.width / 1600, 0, 0);
-    g.fillStyle = "#201e1b"; g.fillRect(0, 0, 1600, 1000); g.fillStyle = "#2b2925"; g.fillRect(0, 0, 400, 1000); logo(g, 38, 38, 84, INK, CREAM); g.fillStyle = CREAM; g.type(34); g.fillText("Client board", 140, 93);
-    boards.forEach((c, i) => { const y = 176 + i * 92; if (i === leaf2) { g.fillStyle = CREAM; g.beginPath(); g.roundRect(28, y, 344, 74, 16); g.fill(); } g.fillStyle = i === leaf2 ? INK : "#c9bfa8"; g.type(32, 600, false); g.fillText(c.name, 54, y + 48, 300); });
-    g.fillStyle = CREAM; g.type(62); g.fillText(b.name, 460, 118, 1080); g.fillStyle = "#b8ae97"; g.type(34, 500, false); g.fillText(b.note, 462, 170, 1080);
-    const n = b.kpis.length, w = (1080 - (n - 1) * 24) / n;
-    b.kpis.forEach(([v, t], i) => { const x = 460 + i * (w + 24); g.fillStyle = "#312e29"; g.beginPath(); g.roundRect(x, 212, w, 196, 22); g.fill(); g.fillStyle = CREAM; g.type(n > 3 ? 66 : 82); g.fillText(countTo(v, e), x + 28, 312, w - 50); g.fillStyle = "#b8ae97"; g.type(29, 500, false); g.fillText(t, x + 30, 366, w - 52); });
-    g.fillStyle = "#292621"; g.beginPath(); g.roundRect(460, 436, 1080, 516, 22); g.fill(); g.fillStyle = CREAM; g.type(32, 600, false); g.fillText(b.title, 494, 492, 1000);
-    if (b.bars) {
-      const top = Math.max(...b.bars), bw = 1012 / b.bars.length; g.fillStyle = "#403c35"; for (let k = 0; k < 4; k++) g.fillRect(494, 540 + k * 122, 1012, 2);
-      b.bars.forEach((v, i) => { const q = Math.min(1, Math.max(0, p * 2.2 - i / b.bars.length)), h = Math.max(4, v / top * 366 * (1 - (1 - q) ** 3)); g.fillStyle = v > top * 0.33 ? CREAM : "#8b8475"; g.beginPath(); g.roundRect(494 + i * bw + bw * 0.12, 906 - h, bw * 0.76, h, Math.min(6, bw * 0.3)); g.fill(); });
-    } else (macPics[leaf2] || []).forEach((im, i) => { const cw = b.wide ? 480 : 228, x = 494 + i * (cw + 26); g.save(); g.globalAlpha = Math.min(1, Math.max(0, p * 3 - i * 0.5)); g.beginPath(); g.roundRect(x, 526, cw, 398, 18); g.clip(); cover(g, im, x, 526, cw, 398); g.restore(); });
+    const g = mg, e = 1 - (1 - p) ** 3, W = 1600, H = 1000; g.setTransform(macC.width / W, 0, 0, macC.width / W, 0, 0);
+    const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, "#38342d"); bg.addColorStop(0.5, "#262320"); bg.addColorStop(1, "#191715"); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    const halo = g.createRadialGradient(1180, 700, 20, 1180, 700, 760); halo.addColorStop(0, "rgba(239,219,170,.24)"); halo.addColorStop(1, "rgba(239,219,170,0)"); g.fillStyle = halo; g.fillRect(0, 0, W, H);
+    // the curve fills the lower half, edge to edge
+    const X = (u) => u * W, Y = (v) => 905 - v * 430, upTo = e, pts = months.filter((q) => q[0] <= upTo + 0.001);
+    if (pts.length > 1) {
+      const line = () => { g.beginPath(); g.moveTo(X(pts[0][0]), Y(pts[0][1])); for (let k = 1; k < pts.length; k++) { const a = pts[k - 1], b = pts[k], mx = (X(a[0]) + X(b[0])) / 2; g.bezierCurveTo(mx, Y(a[1]), mx, Y(b[1]), X(b[0]), Y(b[1])); } };
+      const end = pts.at(-1), fill = g.createLinearGradient(0, 420, 0, H); fill.addColorStop(0, "rgba(243,230,196,.5)"); fill.addColorStop(1, "rgba(243,230,196,0)");
+      line(); g.lineTo(X(end[0]), H); g.lineTo(0, H); g.closePath(); g.fillStyle = fill; g.fill();
+      line(); g.strokeStyle = "#FBF1D8"; g.lineWidth = 7; g.lineJoin = g.lineCap = "round"; g.shadowColor = "rgba(255,236,190,.8)"; g.shadowBlur = 26; g.stroke(); g.shadowBlur = 0;
+      if (p < 1) { g.fillStyle = "#fff"; g.beginPath(); g.arc(X(end[0]), Y(end[1]), 13, 0, 7); g.fill(); }
+    }
+    g.fillStyle = "#FBF4E2"; g.type(214); g.fillText(countTo(progress.big[0], e), 84, 290); g.type(44, 500, false); g.fillStyle = "rgba(251,244,226,.72)"; g.fillText(progress.big[1], 96, 362);
+    // three small glass tiles
+    progress.small.forEach(([n, l], k) => {
+      const y = 84 + k * 138, x = 1130; g.save(); g.globalAlpha = Math.min(1, Math.max(0, p * 3 - k * 0.5)); g.beginPath(); g.roundRect(x, y, 386, 116, 30); const gl2 = g.createLinearGradient(x, y, x + 386, y + 116); gl2.addColorStop(0, "rgba(255,250,235,.24)"); gl2.addColorStop(1, "rgba(255,250,235,.07)"); g.fillStyle = gl2; g.fill(); g.strokeStyle = "rgba(255,250,235,.4)"; g.lineWidth = 2; g.stroke();
+      g.fillStyle = "#FBF4E2"; g.type(48); g.fillText(n, x + 30, y + 74); g.textAlign = "right"; g.type(29, 500, false); g.fillStyle = "rgba(251,244,226,.75)"; g.fillText(l, x + 358, y + 71); g.textAlign = "left"; g.restore();
+    });
+    g.fillStyle = "rgba(251,244,226,.72)"; g.type(30, 500, false); g.fillText("July", 40, 966); g.textAlign = "center"; g.fillText("Talha Reviews AI, reel views", W / 2, 966); g.textAlign = "right"; g.fillText("December", W - 40, 966); g.textAlign = "left";
     macTex.needsUpdate = true;
   }
-  drawMac(calm ? 1 : 0);
+  drawMac(macT);
   async function drawTall(withSound = false) {
     const r = reels[reel], my = ++token;
     sound = withSound;
@@ -446,11 +454,11 @@ export async function startStudio({ plans, films, reels, diaries, reviews, board
   function show() {
     const names = pack ? pack.set.cards.map((c) => c.name) : [], s = slides[slide], r = reels[reel];
     const view = {
-      home: ["", "", [["YouTube", "screen", 1], ["Reels", "reels"], ["Client stats", "mac"], ["Client diaries", "diaries"], ...(notes.length ? [["Reviews", "reviews"]] : []), ["Plans", "plans"]], ""],
+      home: ["", "", [["YouTube", "screen", 1], ["Reels", "reels"], ["Progress", "mac"], ["Client diaries", "diaries"], ...(notes.length ? [[own ? "Notes" : "Reviews", "reviews"]] : []), ["Plans", "plans"]], ""],
       screen: ["", "", [[inFrame ? "Play this video" : "Play with sound", "play", 1]], "Back to the studio"],
-      mac: ["", "", [["Next client", "nextleaf", 1]], "Back to the studio"],
+      mac: ["", "", [["See the plans", "toplans", 1]], "Back to the studio"],
       reels: ["", `${r.who}: ${r.title}`, r.ig ? [["Play this reel", "sound", 1]] : [[sound ? "Stop" : "Play with sound", "sound", 1]], "Back to the studio"],
-      reviews: ["What clients say", "", [], "Back to the studio"],
+      reviews: [own ? "How I work" : "What clients say", "", [], "Back to the studio"],
       diaries: ["Pick a client diary", "", books.map((b, i) => [b.d.name, `diary:${i}`]), "Close the drawer"],
       diary: ["", "", page && reels.some((x) => x.slug === page.d.slug) ? [["Watch their reels", "theirs", 1]] : [], "Put the diary back"],
       plans: ["Pick a pack", "", packs.map((p) => [p.set.pack, `pack:${p.id}`]), "Close the drawer"],
@@ -459,7 +467,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, board
     }[stage];
     const had = keys.contains(document.activeElement) || document.activeElement === back;
     say.textContent = view[0] || ""; tell.textContent = view[1] || ""; keys.replaceChildren(...view[2].map((b) => button(...b)));
-    back.hidden = !view[3]; back.textContent = view[3]; sides.hidden = !["screen", "reels", "mac"].includes(stage); volBox.hidden = !((stage === "reels" && !r.ig) || (stage === "screen" && !inFrame)); box.dataset.at = stage;
+    back.hidden = !view[3]; back.textContent = view[3]; sides.hidden = !["screen", "reels"].includes(stage); volBox.hidden = !((stage === "reels" && !r.ig) || (stage === "screen" && !inFrame)); box.dataset.at = stage;
     if (had) keys.querySelector("button")?.focus({ preventScroll: true });
     busy = performance.now();
   }
@@ -474,7 +482,6 @@ export async function startStudio({ plans, films, reels, diaries, reviews, board
   const preview = () => { if (!inFrame && !calm) { run++; later(1300, () => { if (stage === "screen") playTube(true); }); } };
   const turn = (d) => {
     if (stage === "screen") { stopTube(); slide = (slide + d + slides.length) % slides.length; drawMain(); picture(filmPic((slide + d + slides.length) % slides.length)); preview(); }
-    if (stage === "mac") { leaf2 = (leaf2 + d + boards.length) % boards.length; macT = 0; macAt2 = performance.now(); if (calm) { macT = 1; drawMac(1); } }
     if (stage === "reels") { reel = (reel + d + reels.length) % reels.length; drawTall(); }
     show();
   };
@@ -488,13 +495,12 @@ export async function startStudio({ plans, films, reels, diaries, reviews, board
       if (inFrame) { const a = Object.assign(document.createElement("a"), { href: `https://www.youtube.com/watch?v=${f[0]}`, target: "_blank", rel: "noopener" }); a.click(); return; }
       run++; playTube(false); return;
     }
-    if (what === "nextleaf") return turn(1);
     if (what === "toplans") { stage = "plans"; show(); return; }
     if (what === "sound") { const r = reels[reel]; if (r.ig) playReel(r.ig, r.title); else { drawTall(!sound); } show(); return; }
     if (what === "book") { if (sel >= 0) book(pack.set.cards[sel].name); return; }
     if (what === "theirs") { const i = reels.findIndex((x) => x.slug === page.d.slug); run++; openGo = false; page = null; reel = i; stage = "reels"; drawTall(); show(); return; }
     if (what === "screen") { if (stage === "screen") return go("play"); if (stage !== "home") return; stage = "screen"; preview(); }
-    else if (what === "mac") { if (stage === "mac") return turn(1); if (stage !== "home") return; stage = "mac"; }
+    else if (what === "mac") { if (stage !== "home") return; stage = "mac"; if (!calm) macT = 0; }
     else if (what === "reels") { if (stage === "reels") return go("sound"); if (stage !== "home") return; stage = "reels"; }
     else if (what === "reviews" || what === "diaries" || what === "plans") { if (stage !== "home") return; stage = what; }
     else if (what === "diary") { if (stage === "home") stage = "diaries"; else if (stage === "diaries") { run++; stage = "diary"; page = books[+arg]; openGo = false; later(750, () => { openGo = true; }); } else return; }
@@ -553,7 +559,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, board
       screen: [V(MS.x, MS.y - (s ? 0.1 : 0.2), MS.z), V(0, 0, 1), s ? 4.55 : 4.9, s ? 4.4 : 4],
       mac: [macAt, macTo, s ? 2.05 : 2.6, s ? 2.6 : 2.15],
       reels: [V(TS.x + (s ? 0 : 0.42), TS.y - 0.58, TS.z), V(Math.sin(TR) * 0.55, 0.03, Math.cos(TR)), s ? 1.9 : 3.6, 4.5],
-      reviews: [V(-3.5, 3.12, -2.2), V(0.12, 0.02, 1), s ? 2.7 : 4, s ? 4.2 : 3],
+      reviews: [V(-3.5, 3.4, -2.2), V(0.12, 0.02, 1), s ? 2.7 : 4, s ? 4.2 : 3],
       diaries: [V(-3.55, -0.5, 2.55), V(0, 1.55, 1), s ? 3.1 : 4.4, 3.4],
       plans: [V(0, -0.5, 2.6), V(0, 1.5, 1), s ? 3.9 : 4.8, 3.4],
       diary: [SHOW, V(0, 0, 1), s ? 2.06 : 2.7, s ? 3.1 : 2.12],
@@ -615,8 +621,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, board
     }
     if (shine) shine.visible = ["home", "screen", "reels", "mac"].includes(stage);
     if (!calm && stage === "home" && now - shownAt > 5200) { shownAt = now; slide = (slide + 1) % slides.length; drawMain(); picture(filmPic((slide + 1) % slides.length)); }
-    if (!calm && macT < 1) { macT = Math.min(1, macT + dt / 1.3); drawMac(macT); }
-    if (!calm && stage === "home" && now - macAt2 > 8000) { macAt2 = now; leaf2 = (leaf2 + 1) % boards.length; macT = 0; }
+    if (!calm && macT < 1) { macT = Math.min(1, macT + dt / 2.2); drawMac(macT); }
     if (!calm) speakers.forEach((o) => o.cones.forEach((c, k) => { c.scale.z = 1 + (sound || (!tube.hidden && !tube.classList.contains("quiet")) ? Math.sin(t * (k ? 61 : 37)) * 0.16 * volume : 0); }));
     // the living bits
     if (!calm) {
