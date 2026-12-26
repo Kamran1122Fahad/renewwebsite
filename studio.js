@@ -288,8 +288,10 @@ export async function startStudio({ plans, films, reels, diaries, reviews, facts
     const m = through(mat("#fff", 0.92, 0, { side: T.DoubleSide, map: paint(512, 512, (g) => {
       g.fillStyle = papers[i]; g.fillRect(0, 0, 512, 512); g.fillStyle = "rgba(60,45,20,.07)"; g.fillRect(0, 0, 512, 86);
       g.fillStyle = INK; g.hand(58); g.fillText(r.name, 38, 128);
-      if (r.text) { g.hand(r.text.length > 90 ? 42 : 50); g.lines(r.text, 38, 196, 440, r.text.length > 90 ? 44 : 54, 7); }
-      else { g.hand(46); g.fillStyle = "rgba(43,42,40,.62)"; g.fillText("review goes here", 38, 208); g.fillStyle = "rgba(43,42,40,.2)"; for (let k = 0; k < 4; k++) g.fillRect(38, 268 + k * 52, 436 - k * 46, 3); }
+      let y = 196;
+      if (r.views) { g.type(92); g.fillText(r.views, 34, 226); g.hand(40); g.fillText(r.what, 38, 270); y = 338; }
+      if (r.text) { const small = r.views || r.text.length > 90; g.hand(small ? 40 : 50); g.lines(r.text, 38, y, 440, small ? 42 : 54, r.views ? 4 : 7); }
+      else if (r.wait) { g.hand(40); g.fillStyle = "rgba(43,42,40,.6)"; g.fillText("review goes here", 38, y); g.fillStyle = "rgba(43,42,40,.2)"; for (let k = 0; y + 44 + k * 46 < 490; k++) g.fillRect(38, y + 44 + k * 46, 436 - k * 46, 3); }
     }) }), V(MS.x, 2.85, -1.55), GLOW[0], 0.8);
     add(pivot, geo, m, 0, -NW / 2, 0.004); const pin = add(pivot, new T.SphereGeometry(0.035, 16, 12), knob, 0, -0.07, 0.04); pin.castShadow = false;
     mark(pivot, "reviews");

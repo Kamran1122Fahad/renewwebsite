@@ -295,3 +295,24 @@ header .btn{background:var(--grey);color:var(--ink)}header .btn:hover{background
 .studio .tube:not([hidden]){z-index:2}
 #todrawer{text-decoration:underline;margin-top:8px}
 @media(max-width:700px){.studio{min-height:600px}.sides button{width:48px;height:48px}.studio[data-at=home] .keys .btn{flex:1 1 30%;font-size:15px;padding:0 8px}#tell{font-size:16px}}
+
+/* the studio dissolves into the reels, and each section melts into the next */
+.opening{position:relative;max-width:none;margin:0;background:#1a1815}
+.opening .studio{position:sticky;top:68px;z-index:0}
+.opening .wall{position:relative;z-index:1;background:none;height:min(78svh,800px);padding:0;margin-top:16svh;
+ -webkit-mask-image:linear-gradient(transparent,#000 24%,#000 80%,transparent);mask-image:linear-gradient(transparent,#000 24%,#000 80%,transparent)}
+.opening .cam b{bottom:23%}.opening .cam em{bottom:calc(23% + 84px)}.opening .cam i{opacity:0}
+.opening .wallnote{position:relative;z-index:1;background:none;margin:0}
+#ai{--from:#1a1815;--to:var(--dark)}#work{--from:var(--dark);--to:var(--paper)}#system{--from:var(--paper);--to:var(--dark)}#youtube{--from:var(--dark);--to:var(--paper)}
+#thumbs{--from:var(--paper);--to:var(--deep)}#pricing{--from:var(--deep);--to:var(--paper)}#contact{--from:var(--paper);--to:var(--dark)}
+#ai,#work,#system,#youtube,#thumbs,#pricing,#contact{background:var(--to)}
+#ai::before,#work::before,#system::before,#youtube::before,#thumbs::before,#pricing::before,#contact::before{content:"";display:block;height:clamp(200px,34svh,360px);
+ background:linear-gradient(var(--from),color-mix(in oklab,var(--from) 92%,var(--to)) 18%,color-mix(in oklab,var(--from) 72%,var(--to)) 36%,color-mix(in oklab,var(--from) 28%,var(--to)) 64%,color-mix(in oklab,var(--from) 8%,var(--to)) 82%,var(--to))}
+#ai,#work,#system,#youtube,#thumbs,#contact{padding-top:0}
+#ai::before,#work::before,#system::before,#youtube::before,#contact::before{margin-inline:calc(-1*max(4vw,20px));margin-bottom:clamp(20px,3vw,44px)}
+#ai::before{height:clamp(90px,14svh,150px)}
+#pricing>.band{padding-top:clamp(20px,3vw,44px)}#faq{padding-top:0}
+.soft{opacity:0;transform:translateY(26px);transition:opacity 1.1s cubic-bezier(.2,.6,.2,1),transform 1.1s cubic-bezier(.2,.6,.2,1)}
+.soft.in-view{opacity:1;transform:none}
+@media(max-width:700px){.opening .wall{height:66svh}}
+@media(prefers-reduced-motion:reduce){.opening .studio{position:relative;top:0}.opening .wall{margin-top:0}.soft{opacity:1;transform:none}}

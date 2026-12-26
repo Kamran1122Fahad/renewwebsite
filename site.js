@@ -184,7 +184,7 @@ const studioReels = [
 ];
 const ready = import("./studio.js").then((m) => m.startStudio({
   plans: PLANS, films: FILMS, reels: studioReels, diaries: DIARIES, calm, inFrame, book: toForm,
-  reviews: REVIEWS.filter((r) => r.text || SHOW_EMPTY_NOTES),
+  reviews: REVIEWS.filter((r) => r.text || r.views || SHOW_EMPTY_NOTES).map((r) => ({ ...r, wait: SHOW_EMPTY_NOTES })),
   facts: [...document.querySelectorAll(".nums div")].map((d) => [d.querySelector("dd").dataset.n, d.querySelector("dt").textContent]),
   playReel: (id, title) => {
     const a = Object.assign(document.createElement("a"), { href: `https://www.instagram.com/reel/${id}/`, target: "_blank", rel: "noopener", hidden: true });
@@ -192,6 +192,30 @@ const ready = import("./studio.js").then((m) => m.startStudio({
   },
 })).catch((err) => { console.warn("3D studio unavailable:", err); studio.classList.add("plain"); });
 $("#todrawer").addEventListener("click", () => { studio.scrollIntoView({ behavior: calm ? "auto" : "smooth" }); ready.then((x) => setTimeout(() => x?.go("plans"), calm ? 0 : 500)); });
+
+/* Scrolling dissolves the studio and brings the reels up through it */
+if (!calm) {
+  const lead = $("#lead"), strip = $("#wall"), note = $(".wallnote"), layers = [$("#stage"), $("#tube")], hud = $(".studio .hud"), intro = $(".intro");
+  const curve = (x, a, b) => { const p = Math.min(1, Math.max(0, (x - a) / (b - a))); return p * p * (3 - 2 * p); };
+  let queued = false;
+  const dissolve = () => {
+    queued = false;
+    const p = -(lead.getBoundingClientRect().top - 68) / studio.offsetHeight, out = 1 - curve(p, 0.12, 0.82);
+    if (p > 2.6) return;
+    const on = studio.classList.contains("ready");
+    layers.forEach((el) => { el.style.opacity = p < 0.02 ? "" : out; if (p >= 0.02) el.style.transition = "none"; });
+    layers[0].style.transform = `scale(${1 + curve(p, 0, 1) * 0.05})`;
+    hud.style.opacity = p < 0.02 ? "" : 1 - curve(p, 0.02, 0.3); hud.style.transition = p < 0.02 ? "" : "none";
+    hud.style.visibility = p > 0.3 ? "hidden" : "";
+    if (!on) intro.style.opacity = 1 - curve(p, 0.05, 0.5); else intro.style.opacity = "";
+    strip.style.opacity = curve(p, 0.3, 0.85); note.style.opacity = curve(p, 0.7, 1.05);
+  };
+  addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(dissolve); } }, { passive: true });
+  addEventListener("resize", dissolve);
+  dissolve();
+  const seenSoft = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in-view"); seenSoft.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+  document.querySelectorAll("#ai .ai,.part,#work h2,.client,#system .in>*,#youtube .in>*,#thumbs .pad,.mosaic,#pricing .in>*,#faq .in,#contact .in>div,#contact form").forEach((el) => { el.classList.add("soft"); seenSoft.observe(el); });
+}
 
 /* Floating and wiggle: headings word by word, everything else as a whole */
 if (!calm) {

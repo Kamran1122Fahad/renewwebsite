@@ -191,12 +191,15 @@ const DIARIES = [
     stats: [["2", "reels on this site"]] },
 ];
 
-// Sticky notes on the studio wall. Only paste words the client really sent.
-// A note with no text shows "review goes here" while SHOW_EMPTY_NOTES is true. Set it to false before going live.
+// Sticky notes on the studio wall: views I can show, and the client's own words.
+// "text" must only hold words the client really sent. While it is empty the note says
+// "review goes here" if SHOW_EMPTY_NOTES is true. Set that to false before going live.
+// Fill in "views" and "what" for a client to show their number on the note.
 const SHOW_EMPTY_NOTES = true;
 const REVIEWS = [
-  { name: "Talha Reviews", text: "" },
-  { name: "Rehan Scales", text: "" },
-  { name: "Mr Falex", text: "" },
-  { name: "Fahad Films", text: "" },
+  { name: "Talha Reviews", views: "4.1M", what: "views on 18 YouTube videos", text: "" },
+  { name: "Talha Reviews AI", views: "13.8M", what: "views on 69 reels", text: "" },
+  { name: "Rehan Scales", views: "", what: "", text: "" },
+  { name: "Mr Falex", views: "", what: "", text: "" },
+  { name: "Fahad Films", views: "", what: "", text: "" },
 ];
