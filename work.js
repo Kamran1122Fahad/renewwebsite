@@ -171,3 +171,32 @@ const PLANS = {
     { name: "Premium", price: "$3,000", per: "30 reels and 5 YouTube videos", items: ["Advanced motion and sound", "Clipping service", "Priority support"] },
   ] },
 };
+
+// The diaries in the studio drawer. "stats" holds up to four [number, what it is] pairs.
+const DIARIES = [
+  { slug: "talhareviews-ai", name: "Talha Reviews AI", tag: "Instagram, AI avatar reels", handle: "@talhareviews.ai",
+    did: "I run the account: topics, writing, AI avatar, motion and sound.",
+    stats: [["69", "reels since July 2026"], ["13.8M", "total reel views"], ["1.5M", "views on the top reel"], ["60K", "followers"]] },
+  { slug: "talha-reviews", name: "Talha Reviews", tag: "YouTube and reels", handle: "@talha__reviews",
+    did: "Long videos, reels and thumbnails, edited to hold attention.",
+    stats: [["18", "YouTube videos on this site"], ["4.1M", "views across those videos"], ["1.7M", "views on the top video"], ["3", "reels on this site"]] },
+  { slug: "rehan-scales", name: "Rehan Scales", tag: "Founder content", handle: "@rehanscales",
+    did: "Founder-led edits that keep the message clear, fast and native to each platform.",
+    stats: [["3", "reels on this site"], ["1", "YouTube thumbnail"]] },
+  { slug: "mr-falex", name: "Mr Falex", tag: "Documentary reels", handle: "@mrfalex_",
+    did: "Documentary-minded editing with cinematic pacing and character-led stories.",
+    stats: [["2", "reels on this site"]] },
+  { slug: "fahad-films", name: "Fahad Films", tag: "Commercial reels", handle: "@fahadfilms.official",
+    did: "Story-led production edits shaped for entertainment, clarity and repeat viewing.",
+    stats: [["2", "reels on this site"]] },
+];
+
+// Sticky notes on the studio wall. Only paste words the client really sent.
+// A note with no text shows "review goes here" while SHOW_EMPTY_NOTES is true. Set it to false before going live.
+const SHOW_EMPTY_NOTES = true;
+const REVIEWS = [
+  { name: "Talha Reviews", text: "" },
+  { name: "Rehan Scales", text: "" },
+  { name: "Mr Falex", text: "" },
+  { name: "Fahad Films", text: "" },
+];

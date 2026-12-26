@@ -173,25 +173,33 @@ $("#form").addEventListener("submit", (e) => {
   location.href = `mailto:kamrannouman6@gmail.com?subject=${encodeURIComponent(`Project enquiry from ${d.get("name")}`)}&body=${encodeURIComponent(body)}`;
 });
 
-/* The 3D drawer loads when it is close. If it cannot run, the plan list below does the job. */
-const room = $("#room");
-const near = new IntersectionObserver((e) => {
-  if (!e[0].isIntersecting) return;
-  near.disconnect();
-  import("./room.js").then((m) => m.start({
-    plans: PLANS, calm,
-    book: (name) => { choosePlan(name); $("#contact").scrollIntoView({ behavior: calm ? "auto" : "smooth" }); },
-  })).catch((err) => { console.warn("3D drawer unavailable:", err); room.remove(); });
-}, { rootMargin: "900px 0px" });
-near.observe(room);
+/* The 3D studio. If it cannot run, the plain welcome stays and everything is still on the page. */
+const studio = $("#studio");
+const toForm = (name) => { choosePlan(name); $("#contact").scrollIntoView({ behavior: calm ? "auto" : "smooth" }); };
+const clip = (slug, who, no, title) => ({ slug, who, title, cover: `assets/loops/${slug}-${no}.jpg`, loop: `assets/loops/${slug}-${no}.mp4`, full: `assets/clients/${slug}/reels/reel-${no}.mp4` });
+const studioReels = [
+  ...CLIENTS[0].reels.map(([no, title]) => clip(CLIENTS[0].slug, CLIENTS[0].name, no, title)),
+  ...AI_REELS.map(([id, title]) => ({ slug: AI_SLUG, who: "Talha Reviews AI", title, cover: `assets/thumbnails/ai-${id}.jpg`, ig: id })),
+  ...CLIENTS.slice(1).flatMap((c) => c.reels.map(([no, title]) => clip(c.slug, c.name, no, title))),
+];
+const ready = import("./studio.js").then((m) => m.startStudio({
+  plans: PLANS, films: FILMS, reels: studioReels, diaries: DIARIES, calm, inFrame, book: toForm,
+  reviews: REVIEWS.filter((r) => r.text || SHOW_EMPTY_NOTES),
+  facts: [...document.querySelectorAll(".nums div")].map((d) => [d.querySelector("dd").dataset.n, d.querySelector("dt").textContent]),
+  playReel: (id, title) => {
+    const a = Object.assign(document.createElement("a"), { href: `https://www.instagram.com/reel/${id}/`, target: "_blank", rel: "noopener", hidden: true });
+    a.dataset.ig = id; a.setAttribute("aria-label", title); document.body.append(a); a.click(); a.remove();
+  },
+})).catch((err) => { console.warn("3D studio unavailable:", err); studio.classList.add("plain"); });
+$("#todrawer").addEventListener("click", () => { studio.scrollIntoView({ behavior: calm ? "auto" : "smooth" }); ready.then((x) => setTimeout(() => x?.go("plans"), calm ? 0 : 500)); });
 
 /* Floating and wiggle: headings word by word, everything else as a whole */
 if (!calm) {
   document.querySelectorAll("main h1, main h2, .part h3").forEach((el) => {
-    if (el.id === "say") return;
+    if (el.closest(".studio")) return;
     el.innerHTML = el.textContent.trim().split(/ +/).map((w) => `<span class="w">${esc(w)}</span>`).join(" ");
   });
-  const afloat = [...document.querySelectorAll(".w, main .btn, .faces img, .wallnote span, .nums div, .hooks .fresh, .hooks h4, .who img, .who h3, .reel, .steps li, .tools li, .screen, .mosaic a, .tabs, .plan, .full, .picked, header .in > a, footer a")].filter((el) => !el.closest(".hud"));
+  const afloat = [...document.querySelectorAll(".w, main .btn, .faces img, .wallnote span, .nums div, .hooks .fresh, .hooks h4, .who img, .who h3, .reel, .steps li, .tools li, .screen, .mosaic a, .tabs, .plan, .full, .picked, header .in > a, footer a")].filter((el) => !el.closest(".studio"));
   const onScreen = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("live", e.isIntersecting)));
   afloat.forEach((el, i) => {
     el.classList.add("fl");
