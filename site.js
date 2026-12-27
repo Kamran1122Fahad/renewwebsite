@@ -87,12 +87,13 @@ tabs.forEach((t, i) => {
 });
 
 /* Loops only load and play while they are on screen */
-const seen = new IntersectionObserver((entries) => entries.forEach(({ target: v, isIntersecting }) => {
-  if (!isIntersecting) return v.pause();
+// Phones play the two clearest ones, the rest keep their picture
+const inView = new Map(), few = matchMedia("(pointer:coarse)").matches ? 2 : 99;
+const seen = new IntersectionObserver((entries) => {
+  entries.forEach(({ target: v, isIntersecting, intersectionRatio }) => isIntersecting ? inView.set(v, intersectionRatio) : (inView.delete(v), v.pause()));
   if (calm) return;
-  if (!v.src) v.src = v.dataset.src;
-  v.play().catch(() => {});
-}), { threshold: 0.15 });
+  [...inView].sort((a, b) => b[1] - a[1]).forEach(([v], i) => { if (i >= few) return v.pause(); if (!v.src) v.src = v.dataset.src; if (v.paused) v.play().catch(() => {}); });
+}, { threshold: few < 9 ? [0.15, 0.5, 0.85] : 0.15 });
 document.querySelectorAll("video[data-src]").forEach((v) => seen.observe(v));
 
 /* Hero wall cuts from one camera to the next when its bar fills up */
@@ -228,7 +229,7 @@ if (!calm) {
     if (p > 2.6) return;
     const on = studio.classList.contains("ready");
     layers.forEach((el) => { el.style.opacity = p < 0.02 ? "" : out; if (p >= 0.02) el.style.transition = "none"; });
-    layers[0].style.transform = `scale(${1 + curve(p, 0, 1) * 0.05})`;
+    if (!thumb) layers[0].style.transform = `scale(${1 + curve(p, 0, 1) * 0.05})`;
     hud.style.opacity = p < 0.02 ? "" : 1 - curve(p, 0.02, 0.3); hud.style.transition = p < 0.02 ? "" : "none";
     hud.style.visibility = p > 0.3 ? "hidden" : "";
     if (!on) intro.style.opacity = 1 - curve(p, 0.05, 0.5); else intro.style.opacity = "";

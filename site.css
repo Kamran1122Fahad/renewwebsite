@@ -286,7 +286,7 @@ dialog video{width:100%;aspect-ratio:9/16;background:#000;border-radius:8px}
 
 /* ---------- phones ---------- */
 @media(pointer:coarse){.text,.back,footer a,header .btn{min-height:44px}.cam,.reel,.fresh,.btn,.keys button,summary{-webkit-tap-highlight-color:transparent}.btn:active,.reel:active span,.fresh:active img{opacity:.85}
- .plan,.full,.picked,.tabs{-webkit-backdrop-filter:none;backdrop-filter:none}.chart{touch-action:pan-y}}
+ .plan,.full,.picked,.tabs,header,.keys,.vol,.sides button{-webkit-backdrop-filter:none;backdrop-filter:none}.keys,.vol,.sides button,header.over{background:#2b2723e0}header:not(.over){background:#fffaf0f2}.chart{touch-action:pan-y}}
 @media(max-width:700px){
  header{top:max(8px,env(safe-area-inset-top));left:8px;right:8px;border-radius:20px}
  header .in{flex-wrap:wrap;height:auto;min-height:56px;padding:6px 8px}
