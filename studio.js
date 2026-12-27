@@ -838,11 +838,22 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
   /* ---------- loop, only while on screen ---------- */
   // build the shaders before they are needed: the room before the first frame, the bottle glass while nobody is looking
   const soon = (p) => Promise.race([p, new Promise((r) => setTimeout(r, 2500))]);
+  // one small job per quiet moment, so opening a drawer has nothing left to load
   const uncork = () => {
-    const tiny = new T.WebGLRenderTarget(4, 4), old = packs.map((p) => p.body.material);
-    packs.forEach((p) => { p.body.material = p.collar.material = p.glass; p.cards.forEach((c) => { c.mesh.material.transmission = 1; }); });
-    try { gl.setRenderTarget(tiny); gl.compile(scene, cam); gl.setRenderTarget(null); gl.compile(scene, cam); } finally {
-      gl.setRenderTarget(null); packs.forEach((p, i) => { p.body.material = p.collar.material = old[i]; p.cards.forEach((c) => { c.mesh.material.transmission = 0; }); }); tiny.dispose(); }
+    const tiny = new T.WebGLRenderTarget(4, 4), roots = [...packs.map((p) => p.root), ...packs.flatMap((p) => p.cards.map((c) => c.mesh)), ...books.map((b) => b.g)];
+    const dressed = (fn) => () => {
+      const old = packs.map((p) => p.body.material);
+      packs.forEach((p) => { p.body.material = p.collar.material = p.glass; p.cards.forEach((c) => { c.mesh.material.transmission = 1; }); });
+      try { fn(); } finally { gl.setRenderTarget(null); packs.forEach((p, i) => { p.body.material = p.collar.material = old[i]; p.cards.forEach((c) => { c.mesh.material.transmission = c.t > 0.02 ? Math.min(1, c.t * 1.6) : 0; }); }); }
+    };
+    const maps = new Set(); roots.forEach((r) => r.traverse((o) => { for (const m of [o.material].flat()) if (m) for (const v of Object.values(m)) if (v?.isTexture && v.image) maps.add(v); }));
+    const upload = (list) => () => {
+      const off = [], seen = list.map((r) => r.visible); list.forEach((r) => { r.visible = true; r.traverse((o) => { if (o.isMesh && o.frustumCulled) { o.frustumCulled = false; off.push(o); } }); });
+      try { gl.setRenderTarget(tiny); gl.render(scene, cam); } finally { gl.setRenderTarget(null); list.forEach((r, i) => { r.visible = seen[i]; }); off.forEach((o) => { o.frustumCulled = true; }); }
+    };
+    const jobs = [dressed(() => { gl.setRenderTarget(tiny); gl.compile(scene, cam); }), dressed(() => gl.compile(scene, cam)), ...[...maps].map((t) => () => gl.initTexture(t)), ...books.map((b) => upload([b.g])), dressed(upload(roots.slice(0, packs.length))), () => tiny.dispose()];
+    const next = () => { if (!jobs.length) return; if (stage === "home" && shown) try { jobs.shift()(); } catch (e) { console.warn("Early load skipped:", e); jobs.length = 0; } setTimeout(() => (window.requestIdleCallback || setTimeout)(next, { timeout: 400 }), 60); };
+    next();
   };
   await soon(gl.compileAsync(scene, cam));
   let last = 0, id = 0, warm = 0, was = 0, pace = 16, calmed = 0;
@@ -851,7 +862,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
     move(Math.min(0.05, (now - last) / 1000 || 0.016), now); last = now;
     if (warm++ < 3 || (now - busy < 2600 && warm % 3 === 0)) gl.shadowMap.needsUpdate = true;
     gl.render(scene, cam);
-    if (warm === 90) (window.requestIdleCallback || setTimeout)(() => { if (stage === "home") uncork(); });
+    if (warm === 90) uncork();
     if (warm === 2) { box.classList.add("ready"); if (opening) setTimeout(() => { opening = false; slow = performance.now() + 4200; busy = slow; shownAt = slow; }, 900); }
     // keep it smooth: if frames run long, draw fewer pixels
     if (warm > 40) { const ms = now - was; if (ms < 200) pace += (ms - pace) * 0.05; if (pace > 25 && now > calmed && ease1 < 4) { ease1++; calmed = now + 2600; pace = 16;
