@@ -523,8 +523,8 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
   const packs = Object.entries(plans).map(([id, set], n) => {
     const root = group(scene), v2 = (a) => a.map(([x, y]) => new T.Vector2(x, y));
     const glass = liquid(n === 0 ? "#fff6e2" : "#a9ad92", 0.03); glass.side = T.DoubleSide; glass.thickness = 0.12; glass.attenuationDistance = n === 0 ? 3 : 1.1; const plainG = new T.MeshStandardMaterial({ color: n === 0 ? "#fff0d2" : "#a9ad92", roughness: 0.06, metalness: 0.1, transparent: true, opacity: 0.34, envMapIntensity: 2.4, depthWrite: false });
-    const body = add(root, new T.LatheGeometry(new T.SplineCurve(v2([[0.001, 0.075], [0.12, 0.06], [0.22, 0.02], [0.29, 0.002], [0.33, 0.03], [0.336, 0.1], [0.336, 0.4], [0.336, 0.7], [0.334, 0.84], [0.312, 0.95], [0.25, 1.05], [0.18, 1.13], [0.142, 1.21], [0.134, 1.3], [0.134, 1.44]])).getPoints(80), 72), glass); body.renderOrder = 5;
-    const collar = add(root, new T.LatheGeometry(v2([[0.134, 1.43], [0.156, 1.436], [0.162, 1.452], [0.16, 1.5], [0.152, 1.514], [0.146, 1.545], [0.136, 1.556], [0.122, 1.552], [0.119, 1.52], [0.119, 1.42]]), 64), glass); collar.renderOrder = 5; body.material = collar.material = plainG;
+    const body = add(root, new T.LatheGeometry(new T.SplineCurve(v2([[0.001, 0.075], [0.12, 0.06], [0.22, 0.02], [0.29, 0.002], [0.33, 0.03], [0.336, 0.1], [0.336, 0.4], [0.336, 0.7], [0.334, 0.84], [0.312, 0.95], [0.25, 1.05], [0.18, 1.13], [0.142, 1.21], [0.134, 1.3], [0.134, 1.44]])).getPoints(80), 72), glass); body.renderOrder = 5.5;
+    const collar = add(root, new T.LatheGeometry(v2([[0.134, 1.43], [0.156, 1.436], [0.162, 1.452], [0.16, 1.5], [0.152, 1.514], [0.146, 1.545], [0.136, 1.556], [0.122, 1.552], [0.119, 1.52], [0.119, 1.42]]), 64), glass); collar.renderOrder = 5.5; body.material = collar.material = plainG;
     // cork with its grain, a twine and a wax seal around the neck
     const grain = paint(256, 128, (g) => { g.fillStyle = "#c9a673"; g.fillRect(0, 0, 256, 128); for (let k = 0; k < 420; k++) { g.fillStyle = ["rgba(92,60,28,.5)", "rgba(236,208,160,.5)", "rgba(60,36,14,.55)"][k % 3]; g.beginPath(); g.ellipse(Math.random() * 256, Math.random() * 128, 1 + Math.random() * 4, 0.7 + Math.random() * 1.6, Math.random() * 3, 0, 7); g.fill(); } });
     const lid = group(root, 0, NECK, 0), corkM = mat("#fff", 0.92, 0, { map: grain, bumpMap: grain, bumpScale: 1.5 }); rod(lid, 0.124, 0.112, 0.26, corkM, 0, -0.03, 0, 40); add(lid, new T.TorusGeometry(0.119, 0.006, 10, 40), corkM, 0, 0.097, 0).rotation.x = Math.PI / 2;
@@ -538,7 +538,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
       g.strokeStyle = "#8a6f3c"; g.lineWidth = 6; g.strokeRect(26, 26, w - 52, h - 52); g.lineWidth = 2; g.strokeRect(42, 42, w - 84, h - 84);
       for (const [x, y] of [[42, 42], [w - 42, 42], [42, h - 42], [w - 42, h - 42]]) { g.fillStyle = "#f1e6cc"; g.beginPath(); g.arc(x, y, 30, 0, 7); g.fill(); g.beginPath(); g.arc(x, y, 30, 0, 7); g.stroke(); g.fillStyle = "#8a6f3c"; g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill(); }
       logo(g, w / 2 - 52, 84, 104, INK, "#f1e6cc"); g.textAlign = "center"; g.fillStyle = INK; g.type(108, 800); g.fillText(set.pack, w / 2, 316, w - 170); g.fillStyle = "#8a6f3c"; g.fillRect(w / 2 - 150, 350, 300, 3); g.fillStyle = "#4b412e"; g.hand(78); g.fillText(set.note, w / 2, 434, w - 170); g.type(44, 600, false); g.fillText("3 plans rolled inside", w / 2, 528);
-    }) }), 0, 0.5, 0); label.renderOrder = 5;
+    }) }), 0, 0.5, 0); label.renderOrder = 5.5;
     root.traverse((o) => { if (o.isMesh) o.castShadow = true; });
     mark(root, `pack:${id}`);
     const cards = set.cards.map((c, i) => {
