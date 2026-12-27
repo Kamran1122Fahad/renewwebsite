@@ -37,6 +37,42 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
   const block = (parent, w, h, d, m, x = 0, y = 0, z = 0, r = 0.03) => add(parent, new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.01, h / 2.01, d / 2.01)), m, x, y, z);
   const rod = (parent, r1, r2, h, m, x = 0, y = 0, z = 0, seg = 36) => add(parent, new T.CylinderGeometry(r1, r2, h, seg), m, x, y, z);
   const group = (parent, x = 0, y = 0, z = 0, ry = 0) => { const g = new T.Group(); g.position.set(x, y, z); g.rotation.y = ry; parent.add(g); return g; };
+  // Joins parts that never move and share a material into one mesh, so the graphics card gets far fewer orders per frame.
+  // The original parts stay on layer 2: not drawn, but still what a click lands on.
+  const inv = new T.Matrix4();
+  const likeness = (m) => { if (Object.hasOwn(m, "onBeforeCompile") || Object.values(m).some((v) => v?.isTexture) || !m.isMeshStandardMaterial || m.isMeshPhysicalMaterial) return m.uuid; return [m.color.getHex(), m.roughness, m.metalness, m.side, m.emissive.getHex(), m.emissiveIntensity, m.envMapIntensity, m.vertexColors, m.flatShading].join(); };
+  const bake = (home, roots, keep = []) => {
+    home.updateWorldMatrix(true, true); inv.copy(home.matrixWorld).invert();
+    const sets = new Map();
+    const visit = (o) => {
+      if (keep.includes(o) || !o.visible) return;
+      if (o.isMesh && !o.isInstancedMesh && !Array.isArray(o.material) && (o.material === aoM || (o.material.isMeshStandardMaterial && !o.material.transparent && !o.material.transmission))) {
+        const g = o.geometry.attributes, k = [likeness(o.material), o.castShadow, o.receiveShadow, o.renderOrder, !!g.uv, g.color?.itemSize || 0].join("|");
+        if (!sets.has(k)) sets.set(k, []); sets.get(k).push(o);
+      }
+      o.children.forEach(visit);
+    };
+    roots.forEach((r) => { r.updateWorldMatrix(true, true); visit(r); });
+    for (const list of sets.values()) {
+      if (list.length < 2) continue;
+      const names = ["position", "normal", ...(list[0].geometry.attributes.uv ? ["uv"] : []), ...(list[0].geometry.attributes.color ? ["color"] : [])];
+      let n = 0, c = 0; for (const o of list) { n += o.geometry.attributes.position.count; c += o.geometry.index?.count ?? o.geometry.attributes.position.count; }
+      const out = new T.BufferGeometry(), index = new Uint32Array(c), p = new T.Vector3(), nm = new T.Matrix3(), rel = new T.Matrix4(); let v0 = 0, i0 = 0;
+      for (const a of names) out.setAttribute(a, new T.BufferAttribute(new Float32Array(n * list[0].geometry.attributes[a].itemSize), list[0].geometry.attributes[a].itemSize));
+      for (const o of list) {
+        const g = o.geometry, at = g.attributes, cnt = at.position.count; rel.multiplyMatrices(inv, o.matrixWorld); nm.getNormalMatrix(rel);
+        for (let k = 0; k < cnt; k++) {
+          p.fromBufferAttribute(at.position, k).applyMatrix4(rel); out.attributes.position.setXYZ(v0 + k, p.x, p.y, p.z);
+          p.fromBufferAttribute(at.normal, k).applyMatrix3(nm).normalize(); out.attributes.normal.setXYZ(v0 + k, p.x, p.y, p.z);
+          for (const a of names.slice(2)) for (let j = 0; j < at[a].itemSize; j++) out.attributes[a].setComponent(v0 + k, j, at[a].getComponent(k, j));
+        }
+        const ix = g.index, m = ix ? ix.count : cnt; for (let k = 0; k < m; k++) index[i0 + k] = v0 + (ix ? ix.getX(k) : k);
+        v0 += cnt; i0 += m; o.layers.set(2);
+      }
+      out.setIndex(new T.BufferAttribute(index, 1));
+      const j = new T.Mesh(out, list[0].material); j.castShadow = list[0].castShadow; j.receiveShadow = list[0].receiveShadow; j.renderOrder = list[0].renderOrder; j.raycast = () => {}; home.add(j);
+    }
+  };
   const mark = (o, act) => { o.traverse((c) => { c.userData.act = act; }); return o; };
   const paint = (w, h, draw) => {
     const c = document.createElement("canvas"); c.width = w; c.height = h;
@@ -277,7 +313,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
     const knobG = group(g, 0, 0.24, 0.38), cap = rod(knobG, 0.05, 0.055, 0.05, knob, 0, 0, 0.02, 40); cap.rotation.x = Math.PI / 2; block(knobG, 0.009, 0.034, 0.008, dark, 0, 0.028, 0.044, 0.003);
     const leds = Array.from({ length: 11 }, (_, k) => { const a = Math.PI * 1.25 - k * Math.PI * 0.15; return add(g, new T.SphereGeometry(0.007, 10, 8), new T.MeshBasicMaterial({ color: "#3a352d", toneMapped: false }), Math.cos(a) * 0.08, 0.24 + Math.sin(a) * 0.08, 0.374, false); });
     mark(g, "vol"); ao(x, z, 1.15, 1.15);
-    return { knobG, leds, cones };
+    return { g, knobG, leds, cones };
   });
   const slider = $("#volume"), volBox = $("#vol");
   const setVolume = (v) => {
@@ -312,7 +348,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
   };
   swap("laptop", (o) => {
     o.scale.setScalar(0.04932); o.position.y = 1.0657 * 0.04932; o.traverse((m) => { if (m.name === "Screen") m.visible = false; });
-    mac.children.forEach((c) => { if (c !== macFace) c.visible = false; }); mac.add(o);
+    mac.children.forEach((c) => { if (c !== macFace) c.visible = false; }); mac.add(o); bake(o, [o]);
   });
   swap("keyboard", (o) => {
     const k = 2.55 / 3.2404; o.scale.setScalar(k); o.position.set(-0.1133 * k, -0.1597 * k, -1.1541 * k);
@@ -322,7 +358,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
   swap("headphones", (o) => {
     const k = 0.72 / 2.454; o.scale.setScalar(k); o.position.set(0, -0.1648 * k, -0.53 * k);
     o.traverse((m) => { if (m.isMesh) m.material = /cushion/i.test(m.material.name) ? mat("#4b4238", 0.85) : /glow/i.test(m.material.name) ? new T.MeshBasicMaterial({ color: "#ffe2ae", toneMapped: false }) : /connector/i.test(m.material.name) ? steel : mat("#24211e", 0.42, 0.25); });
-    phones.children.forEach((c) => { c.visible = false; }); phones.add(o);
+    phones.children.forEach((c) => { c.visible = false; }); phones.add(o); bake(o, [o]);
   });
   // shelf: books, a brass vase and the plant, clear of the screens
   setTimeout(() => { model("books", 3.3, 3.365, -1.98, 0.62, Math.PI); model("vase-brass", 4.16, 3.365, -1.98, 0.58, 0.4); model("plant", 4.66, 3.365, -1.94, 0.78, 0.6); }, lite && !calm ? 1800 : 0);
@@ -646,7 +682,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
 
   /* ---------- pointer ---------- */
   const ray = new T.Raycaster(), at = new T.Vector2(9, 9), drift = V(0, 0, 0);
-  ray.layers.enable(1);
+  ray.layers.enable(1); ray.layers.enable(2);
   let spin = 0, zoom = 0, startX = null, clockAt = 0;
   const targets = { home: () => scene.children, screen: () => [main], mac: () => [mac], reels: () => [tall, ...scene.children.filter((o) => o.isGroup && o !== main)], diaries: () => books.map((b) => b.g), plans: () => packs.map((p) => p.root), pack: () => pack ? pack.cards.map((c) => c.mesh) : [], card: () => pack ? pack.cards.map((c) => c.mesh) : [], reviews: () => notes.map((n) => n.pivot), diary: () => [] };
   const pickAt = (e) => {
@@ -794,15 +830,28 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
     }
   }
 
+  // everything that never moves becomes a handful of meshes; drawers, phone, speakers and screens are joined within themselves
+  { const own = [planTray, diaryTray, phone, main, tall], leave = [...own, mac, kb, phones, ...speakers.map((o) => o.g), ball, ...hands, fire, cone, veil, shade, pal.root, ...notes.map((n) => n.pivot), ...books.map((b) => b.g), ...packs.map((p) => p.root), ...packs.flatMap((p) => p.cards.map((c) => c.mesh))];
+    own.forEach((g) => bake(g, [g])); speakers.forEach((o) => bake(o.g, [o.g], [...o.cones, o.knobG, ...o.leds])); bake(scene, [...scene.children], leave); }
   // small detail lives on its own layer: the camera sees it, the mirror does not
   cam.layers.enable(1); pal.root.traverse((o) => { if (o.geometry?.isInstancedBufferGeometry) o.layers.set(1); }); scene.traverse((o) => { if (o.isInstancedMesh && o !== caps) o.layers.set(1); }); books.forEach((b) => b.g.traverse((o) => o.layers.set(1)));
   /* ---------- loop, only while on screen ---------- */
+  // build the shaders before they are needed: the room before the first frame, the bottle glass while nobody is looking
+  const soon = (p) => Promise.race([p, new Promise((r) => setTimeout(r, 2500))]);
+  const uncork = () => {
+    const tiny = new T.WebGLRenderTarget(4, 4), old = packs.map((p) => p.body.material);
+    packs.forEach((p) => { p.body.material = p.collar.material = p.glass; p.cards.forEach((c) => { c.mesh.material.transmission = 1; }); });
+    try { gl.setRenderTarget(tiny); gl.compile(scene, cam); gl.setRenderTarget(null); gl.compile(scene, cam); } finally {
+      gl.setRenderTarget(null); packs.forEach((p, i) => { p.body.material = p.collar.material = old[i]; p.cards.forEach((c) => { c.mesh.material.transmission = 0; }); }); tiny.dispose(); }
+  };
+  await soon(gl.compileAsync(scene, cam));
   let last = 0, id = 0, warm = 0, was = 0, pace = 16, calmed = 0;
   const tick = (now) => {
     id = requestAnimationFrame(tick);
     move(Math.min(0.05, (now - last) / 1000 || 0.016), now); last = now;
     if (warm++ < 3 || (now - busy < 2600 && warm % 3 === 0)) gl.shadowMap.needsUpdate = true;
     gl.render(scene, cam);
+    if (warm === 90) (window.requestIdleCallback || setTimeout)(() => { if (stage === "home") uncork(); });
     if (warm === 2) { box.classList.add("ready"); if (opening) setTimeout(() => { opening = false; slow = performance.now() + 4200; busy = slow; shownAt = slow; }, 900); }
     // keep it smooth: if frames run long, draw fewer pixels
     if (warm > 40) { const ms = now - was; if (ms < 200) pace += (ms - pace) * 0.05; if (pace > 25 && now > calmed && ease1 < 4) { ease1++; calmed = now + 2600; pace = 16;
