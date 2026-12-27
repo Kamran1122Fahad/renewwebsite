@@ -115,7 +115,7 @@ wall.addEventListener("pointerleave", () => wall.classList.remove("hold"));
 
 /* Full reel player with sound */
 const ai = AI_REELS.concat(AI_TOP).filter((r) => r[3]).map(([id, title]) => ({ key: `${AI_SLUG}/${id}`, src: `assets/clients/${AI_SLUG}/reels/reel-${id}.mp4`, poster: `assets/loops/${AI_SLUG}-${id}.jpg`, title }));
-const all = ai.concat(CLIENTS.flatMap((c) => c.reels.map(([no, title]) => ({ key: `${c.slug}/${no}`, src: `assets/clients/${c.slug}/reels/reel-${no}.mp4`, poster: `assets/loops/${c.slug}-${no}.jpg`, title: `${c.name}: ${title}` }))));
+const all = ai.concat(CLIENTS.flatMap((c) => c.reels.map(([no, title]) => ({ key: `${c.slug}/${no}`, src: `assets/clients/${c.slug}/reels/reel-${no}.mp4`, poster: `assets/loops/${c.slug}-${no}.jpg`, title: `${c.name}: ${title}` })))).filter((r, i, list) => list.findIndex((x) => x.key === r.key) === i);
 const player = $("#player"), pv = $("#pvideo");
 let at = 0;
 const show = (i) => {
@@ -204,9 +204,8 @@ const studio = $("#studio");
 const toForm = (name) => { choosePlan(name); $("#contact").scrollIntoView({ behavior: calm ? "auto" : "smooth" }); };
 const clip = (slug, who, no, title) => ({ slug, who, title, cover: `assets/loops/${slug}-${no}.jpg`, loop: `assets/loops/${slug}-${no}.mp4`, full: `assets/clients/${slug}/reels/reel-${no}.mp4` });
 const studioReels = [
-  ...CLIENTS[0].reels.map(([no, title]) => clip(CLIENTS[0].slug, CLIENTS[0].name, no, title)),
-  ...AI_REELS.map(([id, title]) => ({ slug: AI_SLUG, who: "Talha Reviews AI", title, cover: `assets/thumbnails/ai-${id}.jpg`, ig: id })),
-  ...CLIENTS.slice(1).flatMap((c) => c.reels.map(([no, title]) => clip(c.slug, c.name, no, title))),
+  ...CLIENTS.flatMap((c) => c.reels.map(([no, title]) => clip(c.slug, c.name, no, title))),
+  ...AI_REELS.filter((r) => !r[3]).map(([id, title]) => ({ slug: "ai-instagram", who: "Talha Reviews AI", title, cover: `assets/thumbnails/ai-${id}.jpg`, ig: id })),
 ];
 const ready = import("./studio.js").then((m) => m.startStudio({
   plans: PLANS, films: FILMS, reels: studioReels, diaries: DIARIES, progress: PROGRESS, calm, inFrame, book: toForm,

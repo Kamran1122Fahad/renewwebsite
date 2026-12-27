@@ -105,6 +105,12 @@ header.over .btn{background:#fffaf0e6;color:var(--ink)}header.over .btn:hover{ba
 #right::before{transform:translateX(-2px) rotate(135deg)}
 .tube{position:absolute;z-index:0;background:#000}.studio .tube:not([hidden]){z-index:2}
 .tube iframe{width:100%;height:100%;border:0;display:block}.tube.quiet iframe{pointer-events:none}
+/* the mascot's speech bubble, and the dock button he is pointing at */
+.nudge{position:absolute;z-index:1;left:0;top:0;width:max-content;pointer-events:none;font:var(--t2);font-weight:700;color:var(--ink);opacity:0;transition:opacity .2s}
+.nudge{--b:#fffaf0f2}.nudge.on{opacity:1}.nudge{margin:-56px 0 0;padding:var(--s1) var(--s2);border-radius:var(--s2);background:var(--b);box-shadow:var(--edge),0 8px 32px #0006;translate:-50% 0;scale:.7;transition:opacity .2s,scale .35s cubic-bezier(.3,1.7,.5,1)}.nudge.on{scale:1}
+.nudge::after{content:"";position:absolute;left:50%;bottom:-6px;width:14px;height:14px;margin-left:-7px;background:var(--b);rotate:45deg;border-radius:0 0 4px 0}
+.keys .btn.glow{background:color-mix(in srgb,var(--amb) 30%,transparent);animation:ring 1.1s ease-out infinite}
+@keyframes ring{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--amb) 70%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
 .vol{display:flex;align-items:center;gap:var(--s2);min-height:var(--s6);padding:0 var(--s3);border-radius:999px;font-weight:600}
 .vol input{appearance:none;-webkit-appearance:none;width:160px;min-height:0;height:8px;padding:0;border:0;border-radius:8px;background:#fffaf066;cursor:pointer}
 .vol input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fffaf0;box-shadow:0 2px 8px #0008}.vol input::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:#fffaf0}
@@ -157,6 +163,7 @@ header.over .btn{background:#fffaf0e6;color:var(--ink)}header.over .btn:hover{ba
 .who h3{font:var(--t5);font-stretch:118%}.who .text{font-weight:400;color:var(--mute)}
 .reels{display:flex;gap:var(--s2);align-items:flex-start}
 .reel{flex:0 1 33.33%}
+.reels:has(.reel:nth-child(4)){overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:var(--focus) transparent;padding-bottom:var(--s1);margin-right:calc(var(--gut)*-1);padding-right:var(--gut)}.reels:has(.reel:nth-child(4)) .reel{flex:0 0 calc((100% - var(--gut))/3.4);scroll-snap-align:start}
 .reel span{position:relative;display:block;aspect-ratio:9/16;overflow:hidden;border-radius:8px;background:var(--deep)}
 
 /* ---------- system timeline ---------- */
@@ -299,7 +306,7 @@ dialog video{width:100%;aspect-ratio:9/16;background:#000;border-radius:8px}
  .sides{inset:auto 0 0;padding:0 var(--s3) calc(max(16px,env(safe-area-inset-bottom)) + 60px)}
  .vol{min-height:44px}.back{min-height:44px}
  .client{gap:var(--s2);padding-block:var(--s3)}.who{display:grid;grid-template-columns:auto 1fr;column-gap:var(--s2);align-items:center}.who img{grid-row:span 2;margin:0;width:56px;height:56px}.who .text{min-height:44px;margin-block:-8px}
- .reel{flex-basis:56%}.reels{scrollbar-width:none}
+ .reel,.reels:has(.reel:nth-child(4)) .reel{flex:0 0 56%}.reels:has(.reel:nth-child(4)){margin-right:-16px;padding-right:16px}.reels{scrollbar-width:none}
  .list{max-height:none;overflow:visible}.list:not(.all) button:nth-child(n+6){display:none}.more{display:flex}
  .films{gap:var(--s3)}
  .plans{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:var(--s2);margin-inline:-16px;padding:var(--s1) 16px var(--s4);margin-bottom:calc(var(--s3)*-1);scrollbar-width:none}

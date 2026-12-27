@@ -1,1 +1,4 @@
-Room textures, models and light: Poly Haven, CC0 (polyhaven.com). Assets: walnut_veneer, brown_leather, clay_plaster, rough_linen, potted_plant_04, books, vase and an apartment HDRI, via the npm packages fitout-assets and @pmndrs/assets.
+Room textures, plant, books, vase and light: Poly Haven, CC0 (polyhaven.com), via the npm packages fitout-assets and @pmndrs/assets.
+Laptop: "MacBook Pro M3 16-inch 2024" by jackbaeten (sketchfab.com/3d-models/macbook-pro-m3-16-inch-2024-8e34fc2b303144f78490007d91ff57c4), CC BY 4.0, rigged by William Laverty (rigged-macbook-3d, MIT). Simplified for this site.
+Keyboard: "Mechanical Keyboard" by NotDaisuke (blendswap.com/blend/17151), CC BY, via pmndrs market. Cable removed, recoloured and simplified.
+Headphones: "Headphones" by sudeepsingh (blendswap.com/blend/26493), CC0, via pmndrs market. Simplified and recoloured.

@@ -7,15 +7,17 @@
 // Add a film:   add a line to FILMS and save its cover as assets/clients/talha-reviews/youtube/<id>.jpg
 
 const CLIENTS = [
+  { slug: "talhareviews-ai", name: "Talha Reviews AI", handle: "@talhareviews.ai", link: "https://www.instagram.com/talhareviews.ai/",
+    reels: [["DhF4wAONkXY", "Claude runs my YouTube channel"], ["linkedin", "Claude just killed LinkedIn"], ["instagram", "Connect Claude to your Instagram"], ["visa", "Six countries' visa systems exposed"], ["ads", "Forget about Higgsfield"], ["apps", "Build your own business app"], ["challan", "The new e-challan rules"]] },
   { slug: "talha-reviews", name: "Talha Reviews", handle: "@talha__reviews", link: "https://instagram.com/talha__reviews",
     copy: "Creator partnership across short and long form, built for attention and consistent publishing.",
     reels: [["03", "3 secret Gmail settings"], ["01", "Talking head, motion typography"], ["02", "Creator-led, visual pacing"]] },
+  { slug: "mr-falex", name: "Mr Falex", handle: "@mrfalex_", link: "https://instagram.com/mrfalex_",
+    copy: "Documentary-minded editing with cinematic pacing, texture and character-led storytelling.",
+    reels: [["03", "Daraz 12.12 sale campaign"], ["01", "Documentary, cinematic short form"], ["02", "Character-led, cinematic short form"]] },
   { slug: "rehan-scales", name: "Rehan Scales", handle: "@rehanscales", link: "https://instagram.com/rehanscales",
     copy: "Founder-led edits that keep the message clear, fast and native to each platform.",
     reels: [["01", "Founder content, retention edit"], ["02", "Tier list, platform native"], ["03", "Business insight, caption system"]] },
-  { slug: "mr-falex", name: "Mr Falex", handle: "@mrfalex_", link: "https://instagram.com/mrfalex_",
-    copy: "Documentary-minded editing with cinematic pacing, texture and character-led storytelling.",
-    reels: [["01", "Documentary, cinematic short form"], ["02", "Character-led, cinematic short form"]] },
   { slug: "fahad-films", name: "Fahad Films", handle: "@fahadfilms.official", link: "https://instagram.com/fahadfilms.official",
     copy: "Story-led production edits shaped for entertainment, clarity and repeat viewing.",
     reels: [["01", "Commercial storytelling, retention edit"], ["02", "Story-led vertical production"]] },
@@ -39,7 +41,7 @@ const AI_TOP = [
 const AI_REELS = [
   ["DhQSBi9tD1a", "Claude just got scary good", "41.3K"],
   ["DhKo3jKNxob", "ChatGPT cooked your privacy", "46.6K"],
-  ["DhF4wAONkXY", "This Claude skill runs my YouTube channel", "91.9K"],
+  ["DhF4wAONkXY", "This Claude skill runs my YouTube channel", "91.9K", true],
   ["DhAndgltogs", "ChatGPT 6.3 Astra is getting scary", "92.1K"],
   ["Dg40d2-tc9B", "ChatGPT edited my entire YouTube video", "45.1K"],
   ["Dg2P7JxtX3d", "ChatGPT ka naya update sab kuch badal dega", "42.1K"],
@@ -176,14 +178,14 @@ const PLANS = {
 // "jobs" the work done for them, "shots" up to three pictures taped onto the page.
 const DIARIES = [
   { slug: "talhareviews-ai", name: "Talha Reviews AI", tag: "Instagram, AI avatar reels", handle: "@talhareviews.ai", since: "July 2026",
-    face: "assets/thumbnails/ai-DfjcBE6N_WR.jpg", did: "I run the account from the topic to the finished edit.",
+    face: "assets/clients/talhareviews-ai/profile/avatar-full.jpg", did: "I run the account from the topic to the finished edit.",
     jobs: ["Topic research", "Script writing", "AI avatar and voice", "Motion, captions, sound"],
     stats: [["69", "reels since July"], ["13.8M", "total reel views"], ["1.5M", "top reel"], ["60K", "followers"]],
     shots: ["assets/thumbnails/ai-Dfwo-R4N_oJ.jpg", "assets/thumbnails/ai-Dfy7yxotu9R.jpg", "assets/thumbnails/ai-DhQSBi9tD1a.jpg"] },
   { slug: "talha-reviews", name: "Talha Reviews", tag: "YouTube and reels", handle: "@talha__reviews", since: "",
     face: "assets/clients/talha-reviews/profile/avatar-full.jpg", did: "Long videos, reels and thumbnails, edited to hold attention.",
     jobs: ["YouTube editing", "Reels", "Thumbnails", "Motion graphics"],
-    stats: [["18", "YouTube videos here"], ["4.1M", "views on those"], ["1.7M", "top video"], ["3", "reels here"]],
+    stats: [["253M+", "views since March 2025"], ["1.6M", "TikTok followers"], ["568K", "YouTube subs"], ["246K", "Insta followers"]],
     shots: ["assets/loops/talha-reviews-03.jpg", "assets/loops/talha-reviews-01.jpg", "assets/loops/talha-reviews-02.jpg"] },
   { slug: "rehan-scales", name: "Rehan Scales", tag: "Founder content", handle: "@rehanscales", since: "",
     face: "assets/clients/rehan-scales/profile/avatar-full.jpg", did: "Founder-led edits that keep the message clear, fast and native to each platform.",
@@ -193,8 +195,8 @@ const DIARIES = [
   { slug: "mr-falex", name: "Mr Falex", tag: "Documentary reels", handle: "@mrfalex_", since: "",
     face: "assets/clients/mr-falex/profile/avatar-full.jpg", did: "Documentary-minded editing with cinematic pacing and character-led stories.",
     jobs: ["Documentary reels", "Cinematic pacing", "Captions", "Motion graphics"],
-    stats: [["2", "reels here"]],
-    shots: ["assets/loops/mr-falex-01.jpg", "assets/loops/mr-falex-02.jpg"] },
+    stats: [["3", "reels here"]],
+    shots: ["assets/loops/mr-falex-01.jpg", "assets/loops/mr-falex-02.jpg", "assets/loops/mr-falex-03.jpg"] },
   { slug: "fahad-films", name: "Fahad Films", tag: "Commercial reels", handle: "@fahadfilms.official", since: "",
     face: "assets/clients/fahad-films/profile/avatar-full.jpg", did: "Story-led production edits shaped for entertainment, clarity and repeat viewing.",
     jobs: ["Commercial reels", "Story editing", "Captions", "Motion graphics"],
@@ -203,7 +205,16 @@ const DIARIES = [
 ];
 
 // The laptop dashboard. It adds everything up from AI_ALL, AI_TOP and FILMS.
-const PROGRESS = { big: ["100M+", "views on my edits"], ai: AI_ALL, top: AI_TOP };
+// Talha Reviews: public view counts on everything posted from March 2025, read on 27 Dec 2026.
+// Each month is [TikTok, Instagram, YouTube] in thousands, by posting date.
+const TALHA = {
+  checked: "27 Dec 2026", from: "2025-03",
+  months: [
+    [9500, 1382, 0], [7500, 1982, 1289], [6302, 3063, 413], [7400, 9496, 959], [9395, 1553, 1793], [9393, 16753, 883], [7369, 9225, 61], [6925, 3653, 348], [5700, 1375, 137], [5006, 6699, 0],
+    [6294, 1904, 101], [935, 4126, 46], [12782, 8721, 621], [5476, 4539, 0], [963, 1645, 799], [15624, 0, 85], [8143, 602, 842], [9371, 2027, 71], [762, 1615, 140], [4176, 5152, 59], [8434, 2621, 730], [5041, 3449, 305],
+  ],
+};
+const PROGRESS = { talha: TALHA, ai: AI_ALL, top: AI_TOP };
 
 // Sticky notes on the studio wall. As soon as one review has text, the wall shows only real reviews.
 // "text" must hold words the client really sent.
