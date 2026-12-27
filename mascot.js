@@ -9,7 +9,8 @@ const V = (x, y, z) => new T.Vector3(x, y, z), clamp = (v, a, b) => Math.min(b, 
 const STRAND = `
  vec3 hC(float u){ float L = aLen * uLen; vec3 d = normalize(aNorm + (aRnd.xyz - .5) * uMess); vec3 b = (vec3(0., -1., 0.) * uDrop + uWind) * (.7 + .6 * aRnd.w) + (aRnd.yzx - .5) * .34; return aRoot + d * L * u + b * L * u * u * .62; }`;
 const LOCK = `
- vec3 hC(float u){ float h = aLen * uLen; vec3 up = aRoot * vec3(1. - .3 * u, 1., 1. - .3 * u) + vec3(0., h * (1.62 * u - .84 * u * u), 0.); vec3 side = vec3(aNorm.x, 0., aNorm.z) * u * u * 1.12; vec3 w = vec3(sin(u * 7. + aRnd.x * 6.3), 0., cos(u * 6. + aRnd.y * 6.3)) * .006 * u * (1. - uPull); vec3 rest = up + side + w + uWind * u * u * .06; vec3 held = vec3(aRoot.x * (1. - .72 * u), aRoot.y + h * 1.75 * u, aRoot.z * (1. - .72 * u)) + (aRnd.xyz - .5) * .02 * u; return mix(rest, held, uPull); }`;
+ vec3 hC(float u){ float h = aLen * uLen; vec3 up = aRoot * vec3(1. - .3 * u, 1., 1. - .3 * u) + vec3(0., h * (1.62 * u - .84 * u * u), 0.); vec3 side = vec3(aNorm.x, 0., aNorm.z) * u * u * 1.12; vec3 w = vec3(sin(u * 7. + aRnd.x * 6.3), 0., cos(u * 6. + aRnd.y * 6.3)) * .006 * u * (1. - uPull); vec3 rest = up + side + w + uWind * u * u * .06; vec2 od = normalize(aNorm.xz + vec2(.0001)); float a1 = min(u / .6, 1.), a2 = max(0., (u - .6) / .4); vec3 fist = vec3((aRnd.x - .5) * .034, .235 + (aRnd.y - .5) * .03, (aRnd.z - .5) * .034);
+ vec3 held = mix(aRoot, fist, a1) + vec3(aRoot.x, 0., aRoot.z) * sin(a1 * 3.14159) * .34; held += vec3(od.x * a2 * (.07 + .07 * aRnd.w), .075 * a2 - .165 * a2 * a2 * (.7 + .5 * aRnd.x), od.y * a2 * (.06 + .06 * aRnd.w)) + uWind * a2 * .03; return mix(rest, held, uPull); }`;
 const OPT = { color: "#fff", len: 1, width: 0.0017, mess: 0.55, drop: 0.7, rough: 0.82, seg: 4, lock: false, dark: 0.5 };
 function strands(list, options) {
   const o = { ...OPT, ...options }, n = list.length, geo = new T.InstancedBufferGeometry(), pos = [], idx = [];
@@ -118,40 +119,44 @@ export function makeMascot({ scene, lite, calm, badge, act }) {
   root.scale.setScalar(1.34);
 
   /* ---------- how he moves ---------- */
-  const pos = V(0.9, 0, 1.56), vel = V(0, 0, 0), aim = V(0, 0, 6), was = V(0, 0, 0);
+  const pos = V(0.9, 0, 1.42), vel = V(0, 0, 0), aim = V(0, 0, 6), was = V(0, 0, 0);
   let turn = 0, turnTo = 0, stride = 0, speed = 0, squash = 0, sv = 0, swing = 0, swingV = 0, tilt = 0, tiltV = 0, blink = 2, blinkT = 0, mood = "calm", armL = 0.15, armR = 0.15, nod = 0, grabbed = false, falling = false, dizzy = 0, on = false, script = null, step = null, say = "", clockT = 0;
-  const DESK = (x) => clamp(x, -4.75, 4.5), LANE = 1.56;
+  const DESK = (x) => clamp(x, -4.75, 4.5), LANE = 1.42, IN = 2.17;
   const wait = (s, each) => { let t = 0; return (dt) => { t += dt; each?.(Math.min(1, t / s), t); return t >= s; }; };
   const run = (fn) => () => { fn(); return true; };
   const walk = (x, z, v = 0.95) => (dt) => { const dx = x - pos.x, dz = z - pos.z, d = Math.hypot(dx, dz); if (d < 0.03) { speed = 0; return true; } speed = v; const s = Math.min(d, v * dt); pos.x += dx / d * s; pos.z += dz / d * s; turnTo = Math.atan2(dx, dz); return false; };
   const jump = (x, y, z, h, s) => { let t = 0, a = null; return (dt) => { a ??= pos.clone(); t = Math.min(1, t + dt / s); pos.set(a.x + (x - a.x) * t, a.y + (y - a.y) * t + Math.sin(t * Math.PI) * h, a.z + (z - a.z) * t); speed = 0; if (t >= 1) { squash = -0.24; return true; } return false; }; };
+  const dive = (x, floor) => { let t = 0, a = null; return (dt) => { a ??= pos.clone(); t = Math.min(1, t + dt / 0.85); const go = ease(Math.min(1, t / 0.5)), dn = Math.max(0, (t - 0.42) / 0.58); pos.x = a.x + (x - a.x) * go; pos.z = a.z + (IN - a.z) * go; pos.y = Math.sin(Math.min(1, t / 0.84) * Math.PI) * 0.42 * (1 - dn) + floor * dn * dn; speed = 0; if (t >= 1) { pos.y = floor; squash = -0.2; return true; } return false; }; };
+  const climb = (x, z) => { let t = 0, a = null; return (dt) => { a ??= pos.clone(); t = Math.min(1, t + dt / 0.9); const up = ease(Math.min(1, t / 0.52)), go = ease(Math.min(1, Math.max(0, (t - 0.44) / 0.46))); pos.x = a.x + (x - a.x) * go; pos.z = a.z + (z - a.z) * go; pos.y = t < 0.6 ? a.y + (0.36 - a.y) * up : 0.36 * (1 - ((t - 0.6) / 0.4) ** 2); speed = 0; if (t >= 1) { pos.y = 0; squash = -0.2; return true; } return false; }; };
   const face = (a) => run(() => { turnTo = a; });
   function* poke(x, z, what, ang = Math.PI, talk = "") { yield walk(x, LANE); yield walk(x, z, 0.7); yield face(ang); yield wait(0.4); mood = "curious"; for (let k = 0; k < 2; k++) { yield wait(0.32, (p) => { armR = 0.3 + Math.sin(p * Math.PI) * 1.9; }); if (k === 0) { act(what); say = talk; } } yield wait(0.9, (p) => { nod = Math.sin(p * 14) * 0.05; }); mood = "happy"; yield face(0); yield wait(1.1, (p, t) => { armL = armR = 0.6 + Math.sin(t * 13) * 0.35; }); say = ""; mood = "calm"; armL = armR = 0.15; yield walk(x, LANE); }
   function* fetch(kind, x, talk) {
+    const floor = kind === "plans" ? -0.93 : -0.78; // on the drawer's floor, or on top of the diaries
     yield walk(x + 0.45, LANE, 1.1); yield face(0.2); mood = "curious"; yield wait(0.7, (p, t) => { nod = 0.16 + Math.sin(t * 9) * 0.03; });
-    act(`open:${kind}`); squash = 0.2; yield wait(0.75); yield jump(x, -1.24, 2.3, 0.5, 0.62); mood = "busy";
-    yield wait(1.5, (p, t) => { pos.x = x + Math.sin(t * 9) * 0.16; pos.y = -1.24 + Math.abs(Math.sin(t * 11)) * 0.16; turnTo = Math.sin(t * 7) * 1.2; });
-    holding = kind; mood = "happy"; yield jump(x, 0, LANE + 0.04, 0.95, 0.72); yield face(0); say = talk;
-    yield wait(4.6, (p, t) => { armL = armR = 2.75; pos.y = Math.max(0, Math.sin(t * 7.2)) * 0.09; nod = Math.sin(t * 3.6) * 0.06; });
-    say = ""; yield jump(x, -1.24, 2.3, 0.5, 0.6); holding = ""; armL = armR = 0.15; yield wait(0.35); yield jump(x + 0.5, 0, LANE, 0.8, 0.66); act(`close:${kind}`); mood = "calm";
+    act(`open:${kind}`); squash = 0.2; yield wait(1.15); yield walk(x, LANE); yield face(0); yield dive(x, floor); mood = "busy";
+    yield wait(1.5, (p, t) => { pos.x = x + Math.sin(t * 9) * 0.035; pos.y = floor + Math.abs(Math.sin(t * 9)) * 0.1; turnTo = Math.sin(t * 5) * 0.8; nod = 0.12 + Math.sin(t * 12) * 0.05; });
+    turnTo = 0; holding = kind; mood = "happy"; yield wait(0.25); yield climb(x, LANE); yield face(0); say = talk;
+    yield wait(4.6, (p, t) => { armL = armR = 2.75; pos.y = Math.max(0, Math.sin(t * 7.2)) * 0.07; nod = Math.sin(t * 3.6) * 0.06; });
+    pos.y = 0; say = ""; yield dive(x, floor); holding = ""; armL = armR = 0.15; yield wait(0.35); yield climb(x + 0.05, LANE); yield walk(x + 0.6, LANE); act(`close:${kind}`); yield face(0); yield wait(0.5); mood = "calm";
   }
   function* wave(talk) { yield face(0); say = talk; mood = "happy"; yield wait(2.6, (p, t) => { armR = 2.5 + Math.sin(t * 11) * 0.35; armL = 0.2; }); say = ""; mood = "calm"; armR = 0.15; }
   function* life() {
     yield wait(0.5); yield* wave("Hi! Come look");
     for (;;) {
       yield* fetch("plans", 0, "Your plan is in here");
-      yield* poke(-1.42, 1.5, "camera", -1.35, "Say cheese");
-      yield* fetch("diaries", -3.3, "See what we made");
-      yield* poke(-0.2, 1.5, "keys", Math.PI, "Editing...");
-      yield* fetch("plans", 0.2, "Open one, I dare you");
+      yield* poke(-1.36, 1.42, "camera", -1.35, "Say cheese");
+      yield* fetch("diaries", -3.55, "See what we made");
+      yield* poke(-0.2, 1.42, "keys", Math.PI, "Editing...");
+      yield* fetch("plans", 0, "Open one, I dare you");
       yield* poke(4.0, 1.12, "globe", 1.9, "Clients anywhere");
-      yield* poke(2.92, 1.34, "phone", -2.8, "New reel is out");
+      yield* poke(3.05, 1.36, "phone", -2.8, "Battery is dead");
       yield* wave("Pick me up by the hair");
     }
   }
 
+  const thin = (f) => root.traverse((o) => { if (o.geometry?.isInstancedBufferGeometry) { o.userData.full ??= o.geometry.instanceCount; o.geometry.instanceCount = Math.round(o.userData.full * f); if (o.userData.u) o.userData.u.uWidth.value = (o.userData.w ??= o.userData.u.uWidth.value) / Math.sqrt(f); } });
   const api = {
-    root, grip,
+    root, grip, thin,
     get talk() { return grabbed ? "Hey, my hair!" : falling || dizzy > 0 ? "" : say; }, get carrying() { return holding; }, get held() { return grabbed; },
     head: (out) => out.copy(root.position).add(V(0, holding && !grabbed ? 1.66 : 1.3, 0)),
     start() { if (!on) { on = true; script = life(); step = null; } },
@@ -159,7 +164,7 @@ export function makeMascot({ scene, lite, calm, badge, act }) {
     rest() { if (!on && !holding && pos.y === 0) return; on = false; script = step = null; say = ""; holding = ""; speed = 0; armL = armR = 0.15; mood = "calm"; if (!grabbed) { if (pos.y < -0.05) { pos.set(DESK(pos.x + 0.4), 0, LANE); } pos.y = Math.max(0, pos.y); turnTo = 0; } },
     grab() { grabbed = true; falling = false; script = step = null; say = ""; if (holding) { act(`close:${holding}`); holding = ""; } mood = "shock"; was.copy(pos); },
     // follows the pointer: the point is where his hair is held
-    drag(point) { vel.set(clamp(point.x, -5.2, 5.2), clamp(point.y - 1.12, 0.02, 3.3), clamp(point.z, 0.9, 1.75)); },
+    drag(point) { vel.set(clamp(point.x, -5.2, 5.2), clamp(point.y - 1.19, 0.02, 3.3), clamp(point.z, 0.9, 1.75)); },
     drop() { if (!grabbed) return; grabbed = false; falling = true; sv = 0; clockT = 0; },
     giggle() { if (step) { squash = -0.16; mood = "happy"; } },
     update(dt, t, eye) {
@@ -171,19 +176,19 @@ export function makeMascot({ scene, lite, calm, badge, act }) {
       squash += (0 - squash) * (1 - Math.exp(-9 * dt)); let d = turnTo - turn; d = Math.atan2(Math.sin(d), Math.cos(d)); turn += d * (1 - Math.exp(-9 * dt)); stride += speed * dt * 11.5;
       const step2 = Math.sin(stride), moving = speed > 0 ? 1 : 0, breathe = Math.sin(t * 2.4) * 0.008; tilt += ((moving ? step2 * 0.075 : 0) - tilt) * (1 - Math.exp(-14 * dt));
       root.position.copy(pos); root.position.y += moving * Math.abs(Math.cos(stride)) * 0.028; root.rotation.set(0, turn, 0); body.rotation.set((grabbed ? 0 : nod + moving * 0.07), 0, tilt + (dizzy > 0 ? Math.sin(t * 9) * 0.14 : 0)); body.scale.set(1 - squash * 0.5, 1 + squash + breathe, 1 - squash * 0.5); if (!step) nod *= 0.9;
-      if (grabbed || Math.abs(swing) > 0.002) { const h = 1.12; root.rotation.z = swing; root.position.x += Math.sin(swing) * h; root.position.y += h * (1 - Math.cos(swing)); }
+      if (grabbed || Math.abs(swing) > 0.002) { const h = 1.19; root.rotation.z = swing; root.position.x += Math.sin(swing) * h; root.position.y += h * (1 - Math.cos(swing)); }
       legs.forEach((l, i) => { const s = i ? -1 : 1; l.rotation.x = grabbed ? Math.sin(t * 15 + i * Math.PI) * 0.62 : falling ? s * 0.4 : moving ? s * step2 * 0.72 : 0; l.position.y = 0.15 + (moving ? Math.max(0, s * Math.cos(stride)) * 0.035 : 0) + squash * 0.06; });
       const up = holding && !grabbed ? 1 : 0, L = grabbed ? 2.2 + Math.sin(t * 17) * 0.5 : falling ? 2.6 : armL + moving * (0.18 + (up ? 0 : step2 * 0.1)), R = grabbed ? 2.2 + Math.sin(t * 17 + 2) * 0.5 : falling ? 2.6 : armR + moving * 0.18; const k = 1 - Math.exp(-14 * dt);
       arms.forEach((a, i) => { const want = i ? R : L, s = a.userData.s; a.rotation.z += (s * want - a.rotation.z) * k; a.rotation.x += ((moving ? (i ? -1 : 1) * step2 * 0.7 : up ? -0.34 : -0.12) - a.rotation.x) * k; });
       held += (up - held) * (1 - Math.exp(-10 * dt)); carry.visible = held > 0.03; scroll.visible = holding === "plans" || (held < 0.9 && scroll.visible && holding !== "diaries"); book.visible = holding === "diaries" || (held < 0.9 && book.visible && holding !== "plans"); carry.scale.setScalar(Math.max(0.01, held * 1.3)); carry.rotation.z = Math.sin(t * 5) * 0.06; roll.emissiveIntensity = 0.55 + Math.sin(t * 5) * 0.25;
       // hair hangs, bounces and stretches when he is lifted by it
-      const pull = grabbed ? 1 : 0, um = mane.userData.u; um.uPull.value += (pull - um.uPull.value) * k; um.uWind.value.set(-swing * 2, 0, moving * -0.8); tiltV += (-hair.rotation.z * 90 - tiltV * 7 - (moving ? step2 * 9 : 0) + d * 22) * dt; hair.rotation.z = clamp(hair.rotation.z + tiltV * dt, -0.5, 0.5); hair.rotation.x += ((pull ? 0 : -moving * 0.2 - squash * 0.9) - hair.rotation.x) * k;
+      const pull = grabbed ? 1 : 0, um = mane.userData.u; um.uPull.value += (pull - um.uPull.value) * k; um.uWind.value.set(-swing * 2, 0, moving * -0.8); tiltV += (-hair.rotation.z * 90 - tiltV * 7 - (moving ? step2 * 9 : 0) + d * 22) * dt; hair.rotation.z = pull ? hair.rotation.z * (1 - k) : clamp(hair.rotation.z + tiltV * dt, -0.4, 0.4); hair.rotation.x += ((pull ? 0 : -moving * 0.2 - squash * 0.9) - hair.rotation.x) * k;
       coat.userData.u.uWind.value.set(-swing * 1.4 - Math.sin(turn) * 0, falling ? 1.6 : grabbed ? -0.5 : 0, moving * -0.7);
       // eyes: they follow the pointer, and widen when he is grabbed
       blink -= dt; if (blink < 0) { blink = 1.8 + Math.random() * 3.4; blinkT = 1; } blinkT = Math.max(0, blinkT - dt * 6.5);
       if (eye) aim.lerp(eye, 1 - Math.exp(-7 * dt)); const q = Math.atan2(aim.x - pos.x, 6) - turn, ex = clamp(q * 0.05 + (mood === "curious" ? 0.012 : 0), -0.012, 0.012), ey = clamp((aim.y - pos.y - 0.5) * 0.014 + (mood === "curious" || mood === "busy" ? -0.014 : up ? 0.02 : 0), -0.013, 0.013);
-      const shut = blinkT > 0 ? Math.sin(blinkT * Math.PI) : 0, rest = { calm: 0.02, happy: 0.1, curious: -0.1, busy: 0.2, shock: -0.1, dizzy: 0.5 }[mood];
-      eyes.forEach((e) => { e.look.position.x += ((mood === "dizzy" ? Math.cos(t * 12 + e.s) * 0.01 : ex) - e.look.position.x) * k; e.look.position.y += ((mood === "dizzy" ? Math.sin(t * 12 + e.s) * 0.01 : ey) - e.look.position.y) * k; const want = -1.45 + (rest + (1.45 - rest) * shut) * 1.5; e.lid.rotation.x += (want - e.lid.rotation.x) * (1 - Math.exp(-26 * dt)); const s = mood === "shock" ? 0.8 : 1; e.look.scale.setScalar(s); e.brow.position.y += ((0.566 + { calm: 0, happy: 0.012, curious: e.s > 0 ? 0.022 : -0.004, busy: -0.012, shock: 0.034, dizzy: 0.006 }[mood]) - e.brow.position.y) * k; e.brow.rotation.z = Math.PI / 2 + e.s * { calm: -0.1, happy: -0.2, curious: 0.08, busy: 0.28, shock: -0.42, dizzy: 0.2 }[mood]; });
+      const shut = blinkT > 0 ? Math.sin(blinkT * Math.PI) : 0, rest = { calm: 0.02, happy: 0.1, curious: -0.1, busy: 0.2, shock: -0.1, dizzy: 0.24 }[mood];
+      eyes.forEach((e) => { e.look.position.x += ((mood === "dizzy" ? Math.cos(t * 12 + e.s) * 0.01 : ex) - e.look.position.x) * k; e.look.position.y += ((mood === "dizzy" ? Math.sin(t * 12 + e.s) * 0.01 : ey) - e.look.position.y) * k; const want = -1.45 + (rest + (1.45 - rest) * shut) * 1.5; e.lid.rotation.x += (want - e.lid.rotation.x) * (1 - Math.exp(-26 * dt)); const s = mood === "shock" ? 0.86 : 1; e.look.scale.set(s, s, 1); e.brow.position.y += ((0.566 + { calm: 0, happy: 0.012, curious: e.s > 0 ? 0.022 : -0.004, busy: -0.012, shock: 0.018, dizzy: 0.004 }[mood]) - e.brow.position.y) * k; e.brow.rotation.z = Math.PI / 2 + e.s * { calm: -0.1, happy: -0.2, curious: 0.08, busy: 0.28, shock: -0.3, dizzy: 0.12 }[mood]; });
       const open = mood === "shock" || falling ? 1 : say && !grabbed ? 0.35 + Math.abs(Math.sin(t * 9)) * 0.45 : 0; mouth.scale.setScalar(Math.max(0.001, mouth.scale.x + (open - mouth.scale.x) * k)); smile.visible = mouth.scale.x < 0.18;
       const over = Math.max(0, root.position.y), below = pos.y < -0.02; blob.visible = !below; blob.position.set(root.position.x, 0.0075, clamp(root.position.z, -1.6, 1.62)); blob.material.opacity = clamp(1 - over * 0.42, 0.18, 1); blob.scale.setScalar(1 + over * 0.35);
     },

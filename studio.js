@@ -17,7 +17,8 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
   await Promise.all(["700 60px Archivo", "500 30px Archivo", "700 40px Caveat"].map((f) => document.fonts.load(f)));
   const canvas = $("#stage"), box = $("#studio"), touch = matchMedia("(pointer: coarse)").matches, lite = touch || innerWidth < 760 || navigator.hardwareConcurrency < 4;
   const gl = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-  let ratio = Math.min(devicePixelRatio, lite ? 1.5 : 1.8);
+  const sharp = () => Math.min(devicePixelRatio, lite ? 1.5 : 1.8, Math.sqrt((lite ? 1.9e6 : 3.9e6) / Math.max(1, box.clientWidth * box.clientHeight)));
+  let slower = 1, ratio = sharp();
   gl.setPixelRatio(ratio);
   canvas.addEventListener("webglcontextlost", () => { box.classList.remove("ready"); box.classList.add("plain"); });
   gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false;
@@ -244,14 +245,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
     const shell = new T.ExtrudeGeometry(ph(0.4, 0.84, 0.062), { depth: 0.026, bevelEnabled: true, bevelSize: 0.007, bevelThickness: 0.007, bevelSegments: 4, curveSegments: 14 }); shell.translate(0, 0, -0.02); add(p, shell, mat("#a79f90", 0.3, 0.9));
     const glassF = new T.ShapeGeometry(ph(0.402, 0.842, 0.06), 14), glassP = add(p, glassF, mat("#050505", 0.12), 0, 0, 0.0136, false);
     for (const [s, y, h] of [[1, 0.16, 0.12], [-1, 0.2, 0.07], [-1, 0.1, 0.07], [-1, 0.28, 0.035]]) block(p, 0.008, h, 0.012, steel, s * 0.209, y, -0.004, 0.003);
-    const scr = new T.ShapeGeometry(ph(0.382, 0.822, 0.052), 14), uv = scr.attributes.uv, pos = scr.attributes.position; for (let k = 0; k < uv.count; k++) uv.setXY(k, pos.getX(k) / 0.382 + 0.5, pos.getY(k) / 0.822 + 0.5);
-    const scrM = new T.MeshBasicMaterial({ color: "#fff", toneMapped: false }); add(p, scr, scrM, 0, 0, 0.0142, false);
-    picture("assets/loops/talhareviews-ai-linkedin.jpg").then((im) => { scrM.map = paint(468, 1008, (g, w, h) => {
-      g.fillStyle = "#000"; g.fillRect(0, 0, w, h); cover(g, im, 0, 0, w, h); const d = g.createLinearGradient(0, h * 0.66, 0, h); d.addColorStop(0, "rgba(0,0,0,0)"); d.addColorStop(1, "rgba(0,0,0,.8)"); g.fillStyle = d; g.fillRect(0, 0, w, h);
-      g.fillStyle = "#000"; g.beginPath(); g.roundRect(w / 2 - 62, 20, 124, 36, 18); g.fill(); g.fillStyle = "#fff"; g.type(28, 700, false); g.fillText("9:41", 50, 48); g.type(30, 700, false); g.fillText("talhareviews.ai", 32, h - 104); g.type(24, 500, false); g.fillText("Claude just killed LinkedIn", 32, h - 64);
-      for (const y of [560, 650, 740]) { g.beginPath(); g.arc(w - 48, y, 24, 0, 7); g.fillStyle = "rgba(255,255,255,.22)"; g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 3; g.stroke(); } g.fillStyle = "rgba(255,255,255,.9)"; g.beginPath(); g.roundRect(w / 2 - 74, h - 20, 148, 7, 4); g.fill();
-    }); scrM.needsUpdate = true; });
-    ao(0, 0, 0.72, 1.12, 0.004, phone); mark(phone, "reels");
+    ao(0, 0, 0.72, 1.12, 0.004, phone); mark(phone, "");
   }
   // rugged drives with a cable, a control pad with lit keys, notebook and pen, earbuds
   { const g = group(scene, 1.72, 0, -0.62, 0.2); [["#2c2925", 0], ["#6d6557", 0.1]].forEach(([c, y], k) => { block(g, 0.5, 0.088, 0.34, mat(c, 0.5, 0.35), k * 0.02, y + 0.046, -k * 0.015, 0.022); block(g, 0.52, 0.03, 0.36, mat("#8a6f3c", 0.75), k * 0.02, y + 0.046, -k * 0.015, 0.014); }); add(g, new T.SphereGeometry(0.007, 8, 6), new T.MeshBasicMaterial({ color: "#ffe2ae", toneMapped: false }), 0.2, 0.155, 0.168, false); add(g, new T.TubeGeometry(new T.CatmullRomCurve3([V(-0.23, 0.15, -0.05), V(-0.42, 0.1, -0.02), V(-0.5, 0.014, 0.16), V(-0.3, 0.014, 0.34), V(-0.62, 0.014, 0.28), V(-0.9, 0.014, -0.1)]), 60, 0.011, 8), mat("#a99970", 0.9)); ao(0, 0, 0.8, 0.62, 0.005, g); }
@@ -715,7 +709,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
     const tan = Math.tan(cam.fov * Math.PI / 360);
     wantLook.copy(c); wantEye.copy(d).normalize().multiplyScalar(Math.max(h / 2 / tan, w / 2 / (tan * aspect))).add(c);
   };
-  const size = () => { const w = box.clientWidth, h = box.clientHeight; gl.setSize(w, h, false); aspect = w / h; cam.aspect = aspect; scene.fog.near = aspect < 1 ? 34 : 16; scene.fog.far = aspect < 1 ? 80 : 34; cam.updateProjectionMatrix(); busy = performance.now(); };
+  const size = () => { const w = box.clientWidth, h = box.clientHeight; ratio = Math.max(0.7, sharp() * slower); gl.setPixelRatio(ratio); gl.setSize(w, h, false); aspect = w / h; cam.aspect = aspect; scene.fog.near = aspect < 1 ? 34 : 16; scene.fog.far = aspect < 1 ? 80 : 34; cam.updateProjectionMatrix(); busy = performance.now(); };
   new ResizeObserver(size).observe(box); size(); frame(); look.copy(wantLook); eye.copy(wantEye);
 
   /* ---------- motion ---------- */
@@ -798,7 +792,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
   }
 
   /* ---------- loop, only while on screen ---------- */
-  let last = 0, id = 0, warm = 0, was = 0, pace = 16, calmed = 0;
+  let last = 0, id = 0, warm = 0, was = 0, pace = 16, calmed = 0, ease1 = 0;
   const tick = (now) => {
     id = requestAnimationFrame(tick);
     move(Math.min(0.05, (now - last) / 1000 || 0.016), now); last = now;
@@ -806,7 +800,8 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
     gl.render(scene, cam);
     if (warm === 2) { box.classList.add("ready"); if (opening) setTimeout(() => { opening = false; slow = performance.now() + 4200; busy = slow; shownAt = slow; }, 900); }
     // keep it smooth: if frames run long, draw fewer pixels
-    if (warm > 40) { const ms = now - was; if (ms < 200) pace += (ms - pace) * 0.05; if (pace > 27 && ratio > 0.9 && now > calmed) { ratio = Math.max(0.9, ratio * 0.82); gl.setPixelRatio(ratio); size(); calmed = now + 2500; pace = 16; } }
+    if (warm > 40) { const ms = now - was; if (ms < 200) pace += (ms - pace) * 0.05; if (pace > 25 && now > calmed && ease1 < 4) { ease1++; calmed = now + 2600; pace = 16;
+      if (ease1 === 1) { slower = 0.84; size(); } if (ease1 === 2) { if (shine) shine.visible = false; pal.thin(0.62); } if (ease1 === 3) { slower = 0.68; size(); motes.visible = false; } if (ease1 === 4) { slower = 0.56; size(); pal.thin(0.4); } } }
     was = now;
   };
   new IntersectionObserver(([e]) => {
