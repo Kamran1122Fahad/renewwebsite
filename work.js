@@ -218,11 +218,11 @@ const REVIEWS = [
   { name: "Mr Falex", text: "" },
   { name: "Fahad Films", text: "" },
 ];
-// Until then: Kamran's own notes, in his own voice.
+// Until then: Kamran's own notes about each client, the same lines as on the previous site.
+// These are his words, so the wall is titled that way and they carry no quote marks.
 const MY_NOTES = [
-  { name: "Hook first", text: "If the first 3 seconds are weak, I cut again." },
-  { name: "Story first", text: "Every cut has a job. No random effects." },
-  { name: "Your call", text: "You approve the script before I make the video." },
-  { name: "By hand", text: "AI helps. The final edit is always mine." },
-  { name: "Your brand", text: "Your edits should look like you, not like a template." },
+  { name: "Talha Reviews", text: "A long-term creator partnership built around pacing, motion and edits that hold attention." },
+  { name: "Rehan Scales", text: "Sharp founder content designed to turn expertise into a strong personal brand." },
+  { name: "Mr Falex", text: "Cinematic documentary energy, compressed into short-form stories with a point of view." },
+  { name: "Fahad Films", text: "Story-led production edits shaped for entertainment, clarity and repeat viewing." },
 ];
