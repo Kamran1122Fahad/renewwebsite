@@ -106,7 +106,7 @@ export function makeMascot({ scene, lite, calm, badge, act }) {
   const tie = add(hair, new T.TorusGeometry(0.058, 0.013, 12, 36), brass, 0.006, 0.012, 0.004); tie.rotation.x = Math.PI / 2; tie.scale.set(0.94, 0.8, 1); tie.position.y = 0.004;
 
   /* ---------- what he carries ---------- */
-  const carry = group(body, 0, 0.86, 0.12), scroll = group(carry), book = group(carry);
+  const carry = group(body, 0, 0.93, 0.2), scroll = group(carry), book = group(carry);
   const roll = new T.MeshPhysicalMaterial({ color: "#fff3d6", roughness: 0.12, clearcoat: 1, transparent: true, opacity: 0.82, emissive: "#ffcf80", emissiveIntensity: 0.55 });
   for (let k = 0; k < 3; k++) { const o = add(scroll, new T.CylinderGeometry(0.052 - k * 0.013, 0.052 - k * 0.013, 0.42 + k * 0.012, 36, 1, true), roll); o.rotation.z = Math.PI / 2; } add(scroll, new T.TorusGeometry(0.0545, 0.0075, 10, 36), mat("#8c3b2d", 0.5)).rotation.y = Math.PI / 2; const wax = add(scroll, new T.CylinderGeometry(0.024, 0.026, 0.014, 20), mat("#8c3b2d", 0.35), 0, 0, 0.058); wax.rotation.x = Math.PI / 2;
   add(book, new T.BoxGeometry(0.3, 0.37, 0.062), mat("#efe5cb", 0.9)); for (const z of [-1, 1]) add(book, new T.BoxGeometry(0.325, 0.395, 0.012), mat("#7b5735", 0.55), -0.004, 0, z * 0.036); add(book, new T.BoxGeometry(0.014, 0.395, 0.084), mat("#6b4a2c", 0.55), -0.165, 0, 0); add(book, new T.PlaneGeometry(0.19, 0.1), mat("#f3e9d0", 0.8), 0, -0.06, 0.0428); add(book, new T.TorusGeometry(0.05, 0.006, 10, 36), brass, 0, 0.082, 0.044); for (const a of [-1, 1]) for (const b of [-1, 1]) add(book, new T.BoxGeometry(0.045, 0.045, 0.088), brass, a * 0.142, b * 0.178, 0); add(book, new T.PlaneGeometry(0.1, 0.1), new T.MeshBasicMaterial({ map: badge, transparent: true }), 0, 0.082, 0.045);
@@ -114,8 +114,8 @@ export function makeMascot({ scene, lite, calm, badge, act }) {
 
   // an invisible, generous grip so he is easy to catch
   const grip = new T.Mesh(new T.SphereGeometry(0.36, 16, 12), new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); grip.scale.set(1, 1.5, 0.9); grip.position.y = 0.5; grip.userData.act = "pal"; root.add(grip);
-  const blob = new T.Mesh(new T.PlaneGeometry(0.72, 0.52), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, map: (() => { const k = document.createElement("canvas"); k.width = k.height = 128; const g = k.getContext("2d"), r = g.createRadialGradient(64, 64, 4, 64, 64, 62); r.addColorStop(0, "rgba(8,6,4,.78)"); r.addColorStop(0.5, "rgba(8,6,4,.34)"); r.addColorStop(1, "rgba(8,6,4,0)"); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new T.CanvasTexture(k); })() })); blob.rotation.x = -Math.PI / 2; blob.renderOrder = 1; blob.raycast = () => {}; scene.add(blob);
-  root.scale.setScalar(1.12);
+  const blob = new T.Mesh(new T.PlaneGeometry(0.86, 0.6), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, map: (() => { const k = document.createElement("canvas"); k.width = k.height = 128; const g = k.getContext("2d"), r = g.createRadialGradient(64, 64, 4, 64, 64, 62); r.addColorStop(0, "rgba(8,6,4,.78)"); r.addColorStop(0.5, "rgba(8,6,4,.34)"); r.addColorStop(1, "rgba(8,6,4,0)"); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new T.CanvasTexture(k); })() })); blob.rotation.x = -Math.PI / 2; blob.renderOrder = 1; blob.raycast = () => {}; scene.add(blob);
+  root.scale.setScalar(1.34);
 
   /* ---------- how he moves ---------- */
   const pos = V(0.9, 0, 1.56), vel = V(0, 0, 0), aim = V(0, 0, 6), was = V(0, 0, 0);
@@ -129,11 +129,11 @@ export function makeMascot({ scene, lite, calm, badge, act }) {
   function* poke(x, z, what, ang = Math.PI, talk = "") { yield walk(x, LANE); yield walk(x, z, 0.7); yield face(ang); yield wait(0.4); mood = "curious"; for (let k = 0; k < 2; k++) { yield wait(0.32, (p) => { armR = 0.3 + Math.sin(p * Math.PI) * 1.9; }); if (k === 0) { act(what); say = talk; } } yield wait(0.9, (p) => { nod = Math.sin(p * 14) * 0.05; }); mood = "happy"; yield face(0); yield wait(1.1, (p, t) => { armL = armR = 0.6 + Math.sin(t * 13) * 0.35; }); say = ""; mood = "calm"; armL = armR = 0.15; yield walk(x, LANE); }
   function* fetch(kind, x, talk) {
     yield walk(x + 0.45, LANE, 1.1); yield face(0.2); mood = "curious"; yield wait(0.7, (p, t) => { nod = 0.16 + Math.sin(t * 9) * 0.03; });
-    act(`open:${kind}`); squash = 0.2; yield wait(0.75); yield jump(x, -1.02, 2.28, 0.5, 0.62); mood = "busy";
-    yield wait(1.5, (p, t) => { pos.x = x + Math.sin(t * 9) * 0.16; pos.y = -1.02 + Math.abs(Math.sin(t * 11)) * 0.16; turnTo = Math.sin(t * 7) * 1.2; });
+    act(`open:${kind}`); squash = 0.2; yield wait(0.75); yield jump(x, -1.24, 2.3, 0.5, 0.62); mood = "busy";
+    yield wait(1.5, (p, t) => { pos.x = x + Math.sin(t * 9) * 0.16; pos.y = -1.24 + Math.abs(Math.sin(t * 11)) * 0.16; turnTo = Math.sin(t * 7) * 1.2; });
     holding = kind; mood = "happy"; yield jump(x, 0, LANE + 0.04, 0.95, 0.72); yield face(0); say = talk;
     yield wait(4.6, (p, t) => { armL = armR = 2.75; pos.y = Math.max(0, Math.sin(t * 7.2)) * 0.09; nod = Math.sin(t * 3.6) * 0.06; });
-    say = ""; yield jump(x, -1.02, 2.28, 0.5, 0.6); holding = ""; armL = armR = 0.15; yield wait(0.35); yield jump(x + 0.5, 0, LANE, 0.8, 0.66); act(`close:${kind}`); mood = "calm";
+    say = ""; yield jump(x, -1.24, 2.3, 0.5, 0.6); holding = ""; armL = armR = 0.15; yield wait(0.35); yield jump(x + 0.5, 0, LANE, 0.8, 0.66); act(`close:${kind}`); mood = "calm";
   }
   function* wave(talk) { yield face(0); say = talk; mood = "happy"; yield wait(2.6, (p, t) => { armR = 2.5 + Math.sin(t * 11) * 0.35; armL = 0.2; }); say = ""; mood = "calm"; armR = 0.15; }
   function* life() {
@@ -153,13 +153,13 @@ export function makeMascot({ scene, lite, calm, badge, act }) {
   const api = {
     root, grip,
     get talk() { return grabbed ? "Hey, my hair!" : falling || dizzy > 0 ? "" : say; }, get carrying() { return holding; }, get held() { return grabbed; },
-    head: (out) => out.copy(root.position).add(V(0, holding && !grabbed ? 1.32 : 1.12, 0)),
+    head: (out) => out.copy(root.position).add(V(0, holding && !grabbed ? 1.66 : 1.3, 0)),
     start() { if (!on) { on = true; script = life(); step = null; } },
     // leaves the desk scene tidy when the visitor opens something
     rest() { if (!on && !holding && pos.y === 0) return; on = false; script = step = null; say = ""; holding = ""; speed = 0; armL = armR = 0.15; mood = "calm"; if (!grabbed) { if (pos.y < -0.05) { pos.set(DESK(pos.x + 0.4), 0, LANE); } pos.y = Math.max(0, pos.y); turnTo = 0; } },
     grab() { grabbed = true; falling = false; script = step = null; say = ""; if (holding) { act(`close:${holding}`); holding = ""; } mood = "shock"; was.copy(pos); },
     // follows the pointer: the point is where his hair is held
-    drag(point) { vel.set(clamp(point.x, -5.2, 5.2), clamp(point.y - 0.93, 0.02, 3.4), clamp(point.z, 0.9, 1.75)); },
+    drag(point) { vel.set(clamp(point.x, -5.2, 5.2), clamp(point.y - 1.12, 0.02, 3.3), clamp(point.z, 0.9, 1.75)); },
     drop() { if (!grabbed) return; grabbed = false; falling = true; sv = 0; clockT = 0; },
     giggle() { if (step) { squash = -0.16; mood = "happy"; } },
     update(dt, t, eye) {
@@ -171,11 +171,11 @@ export function makeMascot({ scene, lite, calm, badge, act }) {
       squash += (0 - squash) * (1 - Math.exp(-9 * dt)); let d = turnTo - turn; d = Math.atan2(Math.sin(d), Math.cos(d)); turn += d * (1 - Math.exp(-9 * dt)); stride += speed * dt * 11.5;
       const step2 = Math.sin(stride), moving = speed > 0 ? 1 : 0, breathe = Math.sin(t * 2.4) * 0.008; tilt += ((moving ? step2 * 0.075 : 0) - tilt) * (1 - Math.exp(-14 * dt));
       root.position.copy(pos); root.position.y += moving * Math.abs(Math.cos(stride)) * 0.028; root.rotation.set(0, turn, 0); body.rotation.set((grabbed ? 0 : nod + moving * 0.07), 0, tilt + (dizzy > 0 ? Math.sin(t * 9) * 0.14 : 0)); body.scale.set(1 - squash * 0.5, 1 + squash + breathe, 1 - squash * 0.5); if (!step) nod *= 0.9;
-      if (grabbed || Math.abs(swing) > 0.002) { const h = 0.93 * 1.12; root.rotation.z = swing; root.position.x += Math.sin(swing) * h; root.position.y += h * (1 - Math.cos(swing)); }
+      if (grabbed || Math.abs(swing) > 0.002) { const h = 1.12; root.rotation.z = swing; root.position.x += Math.sin(swing) * h; root.position.y += h * (1 - Math.cos(swing)); }
       legs.forEach((l, i) => { const s = i ? -1 : 1; l.rotation.x = grabbed ? Math.sin(t * 15 + i * Math.PI) * 0.62 : falling ? s * 0.4 : moving ? s * step2 * 0.72 : 0; l.position.y = 0.15 + (moving ? Math.max(0, s * Math.cos(stride)) * 0.035 : 0) + squash * 0.06; });
       const up = holding && !grabbed ? 1 : 0, L = grabbed ? 2.2 + Math.sin(t * 17) * 0.5 : falling ? 2.6 : armL + moving * (0.18 + (up ? 0 : step2 * 0.1)), R = grabbed ? 2.2 + Math.sin(t * 17 + 2) * 0.5 : falling ? 2.6 : armR + moving * 0.18; const k = 1 - Math.exp(-14 * dt);
       arms.forEach((a, i) => { const want = i ? R : L, s = a.userData.s; a.rotation.z += (s * want - a.rotation.z) * k; a.rotation.x += ((moving ? (i ? -1 : 1) * step2 * 0.7 : up ? -0.34 : -0.12) - a.rotation.x) * k; });
-      held += (up - held) * (1 - Math.exp(-10 * dt)); carry.visible = held > 0.03; scroll.visible = holding === "plans" || (held < 0.9 && scroll.visible && holding !== "diaries"); book.visible = holding === "diaries" || (held < 0.9 && book.visible && holding !== "plans"); carry.scale.setScalar(Math.max(0.01, held)); carry.rotation.z = Math.sin(t * 5) * 0.06; roll.emissiveIntensity = 0.55 + Math.sin(t * 5) * 0.25;
+      held += (up - held) * (1 - Math.exp(-10 * dt)); carry.visible = held > 0.03; scroll.visible = holding === "plans" || (held < 0.9 && scroll.visible && holding !== "diaries"); book.visible = holding === "diaries" || (held < 0.9 && book.visible && holding !== "plans"); carry.scale.setScalar(Math.max(0.01, held * 1.3)); carry.rotation.z = Math.sin(t * 5) * 0.06; roll.emissiveIntensity = 0.55 + Math.sin(t * 5) * 0.25;
       // hair hangs, bounces and stretches when he is lifted by it
       const pull = grabbed ? 1 : 0, um = mane.userData.u; um.uPull.value += (pull - um.uPull.value) * k; um.uWind.value.set(-swing * 2, 0, moving * -0.8); tiltV += (-hair.rotation.z * 90 - tiltV * 7 - (moving ? step2 * 9 : 0) + d * 22) * dt; hair.rotation.z = clamp(hair.rotation.z + tiltV * dt, -0.5, 0.5); hair.rotation.x += ((pull ? 0 : -moving * 0.2 - squash * 0.9) - hair.rotation.x) * k;
       coat.userData.u.uWind.value.set(-swing * 1.4 - Math.sin(turn) * 0, falling ? 1.6 : grabbed ? -0.5 : 0, moving * -0.7);

@@ -360,7 +360,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
   const lightFrom = (im, to) => { if (!im) return; speck.drawImage(im, 0, 0, 1, 1); const [r, g, b] = speck.getImageData(0, 0, 1, 1).data; to.setRGB(r / 255, g / 255, b / 255, T.SRGBColorSpace); const top = Math.max(to.r, to.g, to.b, 0.02); to.multiplyScalar(1 / top).lerp(new T.Color("#fff4e0"), 0.35); };
   const task = new T.PointLight("#fff0d4", 0, 7, 1.8); task.position.set(0, 2.2, 4.4); scene.add(task);
   if (!lite) {
-    const moon = new T.SpotLight("#e9efff", 95, 24, 0.3, 0.25, 1.7); moon.position.set(-8.5, 6.4, 6.5); moon.target.position.set(-1.6, 2.6, -2.3); moon.castShadow = true; moon.shadow.mapSize.setScalar(1024); moon.shadow.bias = -0.0008; moon.shadow.normalBias = 0.03;
+    const moon = new T.SpotLight("#fff0dc", 80, 24, 0.3, 0.25, 1.7); moon.position.set(-8.5, 6.4, 6.5); moon.target.position.set(-1.6, 2.6, -2.3); moon.castShadow = true; moon.shadow.mapSize.setScalar(1024); moon.shadow.bias = -0.0008; moon.shadow.normalBias = 0.03;
     moon.map = paint(256, 256, (g) => { g.fillStyle = "#000"; g.fillRect(0, 0, 256, 256); g.filter = "blur(2px)"; g.fillStyle = "#fff"; for (let y = 14; y < 246; y += 23) { g.fillRect(16, y, 104, 13); g.fillRect(136, y, 104, 13); } }); scene.add(moon, moon.target);
   }
   let blue = 0; const glowNow = new T.Color(GLOW[0]), glowTo = new T.Color();
@@ -734,7 +734,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
     const showing = ["pack", "card", "diary"].includes(stage);
     const home = stage === "home"; pullP = damp(pullP, ["plans", "pack", "card"].includes(stage) ? 1.95 : home && peekP ? 1.02 : home && hover === "plans" ? 0.07 : 0, 4, dt); planTray.position.z = pullP;
     pullD = damp(pullD, ["diaries", "diary"].includes(stage) ? 2.1 : home && peekD ? 1.02 : home && hover === "diaries" ? 0.07 : 0, 4, dt);
-    inside1.intensity = damp(inside1.intensity, home && (peekP || peekD) ? 5.5 : 0, 4, dt); inside1.position.set(peekD ? -3.4 : 0, -0.35, 2.3); diaryTray.position.z = pullD;
+    inside1.intensity = damp(inside1.intensity, home && (peekP || peekD) ? 3.2 : 0, 4, dt); inside1.position.set(peekD ? -3.6 : -0.7, -0.72, 2.1); diaryTray.position.z = pullD;
     veil.material.opacity = damp(veil.material.opacity, showing ? 0.74 : 0, 3.5, dt); veil.visible = veil.material.opacity > 0.01;
 
     task.intensity = damp(task.intensity, stage === "plans" || stage === "diaries" ? 13 : stage === "diary" ? 5 : 0, 4, dt); task.position.x = stage === "diaries" ? -3.2 : 0;
