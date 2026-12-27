@@ -89,7 +89,8 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
   add(scene, new T.PlaneGeometry(34, 15), new T.MeshStandardMaterial({ ...plaster, color: "#a29a8b", normalScale: new T.Vector2(1.3, 1.3) }), 0, 3.4, -2.3, false);
   const floor = add(scene, new T.PlaneGeometry(34, 18), mat("#23201c", 0.85), 0, -3.2, 5, false); floor.rotation.x = -Math.PI / 2;
   const deskTop = block(scene, 11, 0.18, 3.5, topM, 0, -0.09, 0, 0.05);
-  const wallShade = new T.Mesh(new T.PlaneGeometry(34, 1.3), new T.MeshBasicMaterial({ map: paint(8, 128, (g) => { const r = g.createLinearGradient(0, 0, 0, 128); r.addColorStop(0, "rgba(8,6,4,0)"); r.addColorStop(1, "rgba(8,6,4,.72)"); g.fillStyle = r; g.fillRect(0, 0, 8, 128); }), transparent: true, depthWrite: false }));
+  for (const s of [-1, 1]) { block(scene, 11, 0.18, 3.5, topM, s * 11.004, -0.09, 0, 0.05); for (let n = 0; n < 2; n++) for (let k = 0; k < 3; k++) { block(scene, 2.84, 0.88, 0.1, frontM, s * (6.62 + n * 3.07), -0.66 - k * 0.95, 1.62, 0.03); block(scene, 0.9, 0.06, 0.08, knob, s * (6.62 + n * 3.07), -0.45 - k * 0.95, 1.7, 0.03); } }
+  const wallShade = new T.Mesh(new T.PlaneGeometry(34, 1.3), new T.MeshBasicMaterial({ map: paint(8, 128, (g) => { const r = g.createLinearGradient(0, 0, 0, 128); r.addColorStop(0, "rgba(8,6,4,0)"); r.addColorStop(1, "rgba(8,6,4,.38)"); g.fillStyle = r; g.fillRect(0, 0, 8, 128); }), transparent: true, depthWrite: false }));
   wallShade.position.set(0, 0.62, -2.285); scene.add(wallShade);
   // cabinets, with a gap where the diary drawer slides
   for (const s of [-1, 1]) {
@@ -258,7 +259,11 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
   key.castShadow = true; key.shadow.mapSize.setScalar(lite ? 1024 : 2048); key.shadow.radius = 7; key.shadow.bias = -0.0006; key.shadow.normalBias = 0.025;
   Object.assign(key.shadow.camera, { left: -8, right: 8, top: 6.5, bottom: -5, near: 1, far: 22 }); scene.add(key, key.target);
   const wash = new T.PointLight(GLOW[0], 15, 8, 1.7); wash.position.set(MS.x, 2.85, -1.55); scene.add(wash);
-  const face = new T.PointLight("#fff4e0", 3, 5, 2); face.position.set(MS.x, 1.5, 0.9); scene.add(face);
+  const face = new T.PointLight("#fff4e0", 4, 5.5, 2); face.position.set(MS.x, 1.5, 0.9); scene.add(face);
+  scene.add(new T.HemisphereLight("#ffe9c6", "#6b4f35", 0.5));
+  const tallLight = new T.PointLight("#fff4e0", 1.6, 3.6, 2); tallLight.position.set(TS.x + Math.sin(TR) * 0.8, TS.y, TS.z + 0.95); scene.add(tallLight);
+  const faceTo = new T.Color("#fff4e0"), tallTo = new T.Color("#fff4e0"), speck = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
+  const lightFrom = (im, to) => { if (!im) return; speck.drawImage(im, 0, 0, 1, 1); const [r, g, b] = speck.getImageData(0, 0, 1, 1).data; to.setRGB(r / 255, g / 255, b / 255, T.SRGBColorSpace); const top = Math.max(to.r, to.g, to.b, 0.02); to.multiplyScalar(1 / top).lerp(new T.Color("#fff4e0"), 0.35); };
   const task = new T.PointLight("#fff0d4", 0, 7, 1.8); task.position.set(0, 2.2, 4.4); scene.add(task);
   if (!lite) {
     const moon = new T.SpotLight("#e9efff", 95, 24, 0.3, 0.25, 1.7); moon.position.set(-8.5, 6.4, 6.5); moon.target.position.set(-1.6, 2.6, -2.3); moon.castShadow = true; moon.shadow.mapSize.setScalar(1024); moon.shadow.bias = -0.0008; moon.shadow.normalBias = 0.03;
@@ -268,7 +273,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
 
   let shine = null;
   if (!lite) {
-    shine = new Reflector(new T.PlaneGeometry(10.9, 3.4), { shader: varnish, textureWidth: 1024, textureHeight: 512, multisample: 0, clipBias: 0.002 });
+    shine = new Reflector(new T.PlaneGeometry(32.8, 3.4), { shader: varnish, textureWidth: 1024, textureHeight: 512, multisample: 0, clipBias: 0.002 });
     shine.rotation.x = -Math.PI / 2; shine.position.y = 0.0035; shine.material.transparent = true; shine.material.depthWrite = false; shine.renderOrder = 2; shine.raycast = () => {}; scene.add(shine);
   }
 
@@ -278,6 +283,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
   async function drawMain() {
     const s = slides[slide], my = slide, im = s.kind === "film" ? await picture(`assets/clients/talha-reviews/youtube/${s.f[0]}.jpg`) : null;
     if (my !== slide) return;
+    lightFrom(im, faceTo);
     mainM.map?.dispose();
     mainM.map = paint(lite ? 1280 : 1920, lite ? 720 : 1080, (g, W) => {
       g.scale(W / 1920, W / 1920);
@@ -327,6 +333,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
     if (video) { video.pause(); video.removeAttribute("src"); video.load(); video = null; videoTex?.dispose(); videoTex = null; }
     const im = await picture(r.cover);
     if (my !== token) return;
+    lightFrom(im, tallTo);
     tallM.map = paint(720, 1280, (g, w, h) => { g.fillStyle = "#111"; g.fillRect(0, 0, w, h); cover(g, im, 0, 0, w, h); if (r.ig) { g.fillStyle = CREAM; g.beginPath(); g.arc(w / 2, h - 170, 66, 0, 7); g.fill(); g.fillStyle = INK; g.beginPath(); g.moveTo(w / 2 - 20, h - 204); g.lineTo(w / 2 + 40, h - 170); g.lineTo(w / 2 - 20, h - 136); g.fill(); } });
     tallM.needsUpdate = true;
     if (r.ig || (calm && !withSound)) return;
@@ -336,7 +343,8 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
     if (withSound && !inFrame) v.src = url;
     else { if (withSound) v.play().catch(() => {}); try { v.src = URL.createObjectURL(await (await fetch(url)).blob()); } catch { return; } }
     if (my !== token) return;
-    v.addEventListener("loadeddata", () => { if (my !== token) return; videoTex = new T.VideoTexture(v); videoTex.colorSpace = T.SRGBColorSpace; tallM.map = videoTex; tallM.needsUpdate = true; });
+    const first = (fn) => v.requestVideoFrameCallback ? v.requestVideoFrameCallback(fn) : v.addEventListener("playing", fn, { once: true });
+    first(() => { if (my !== token) return; videoTex = new T.VideoTexture(v); videoTex.colorSpace = T.SRGBColorSpace; tallM.map = videoTex; tallM.needsUpdate = true; });
     v.volume = volume; v.addEventListener("ended", () => { if (my === token) { drawTall(); show(); } });
     v.play().catch(() => {});
   }
@@ -454,7 +462,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
   function show() {
     const names = pack ? pack.set.cards.map((c) => c.name) : [], s = slides[slide], r = reels[reel];
     const view = {
-      home: ["", "", [["YouTube", "screen", 1], ["Reels", "reels"], ["Progress", "mac"], ["Client diaries", "diaries"], ...(notes.length ? [[own ? "Notes" : "Reviews", "reviews"]] : []), ["Plans", "plans"]], ""],
+      home: ["Video editing\nfor AI channels", "", [["YouTube", "screen", 1], ["Reels", "reels"], ["Progress", "mac"], ["Client diaries", "diaries"], ...(notes.length ? [[own ? "Notes" : "Reviews", "reviews"]] : []), ["Plans", "plans"]], ""],
       screen: ["", "", [[inFrame ? "Play this video" : "Play with sound", "play", 1]], "Back to the studio"],
       mac: ["", "", [["See the plans", "toplans", 1]], "Back to the studio"],
       reels: ["", `${r.who}: ${r.title}`, r.ig ? [["Play this reel", "sound", 1]] : [[sound ? "Stop" : "Play with sound", "sound", 1]], "Back to the studio"],
@@ -487,7 +495,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
   };
   function go(name) {
     const [what, arg] = name.split(":");
-    if (what === "light") { blue = 1 - blue; return; }
+    if (what === "light") { blue = 1 - blue; document.documentElement.dataset.light = blue ? "cool" : "warm"; return; }
     if (what === "globe" || what === "vol") return;
     if (what === "car") { zoom = 1; return; }
     if (what === "play") {
@@ -555,7 +563,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
   const frame = () => {
     const s = aspect < 1;
     const [c, d, w, h] = {
-      home: [V(s ? -0.25 : -0.1, s ? 1.2 : 1.52, 0), V(0, 0.12, 1), s ? 4.9 : 10.4, s ? 6.6 : 6.2],
+      home: [V(s ? -0.25 : -0.1, s ? 1.35 : 1.78, 0), V(0, 0.12, 1), s ? 4.9 : 10.6, s ? 6.6 : 6.8],
       screen: [V(MS.x, MS.y - (s ? 0.1 : 0.2), MS.z), V(0, 0, 1), s ? 4.55 : 4.9, s ? 4.4 : 4],
       mac: [macAt, macTo, s ? 2.05 : 2.6, s ? 2.6 : 2.15],
       reels: [V(TS.x + (s ? 0 : 0.42), TS.y - 0.58, TS.z), V(Math.sin(TR) * 0.55, 0.03, Math.cos(TR)), s ? 1.9 : 3.6, 4.5],
@@ -631,7 +639,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
       zoom *= Math.exp(-0.9 * dt); cars.forEach((c, i) => { const g = c; g.userData.x ??= g.position.x; g.userData.z ??= g.position.z; const d = Math.sin(zoom * Math.PI) * 0.35 * (i ? 1 : -1); g.position.x = g.userData.x + Math.cos(g.rotation.y) * d; g.position.z = g.userData.z - Math.sin(g.rotation.y) * d; }); if (zoom > 0.02) busy = now;
       notes.forEach((n, i) => { n.wig *= Math.exp(-1.6 * dt); n.pivot.rotation.z = n.rz + Math.sin(t * 0.9 + i * 1.9) * 0.006; });
     } else fire.quaternion.copy(cam.quaternion);
-    glowNow.lerp(glowTo.set(GLOW[blue]), calm ? 1 : 1 - Math.exp(-4 * dt)); wash.color.copy(glowNow); barM.color.copy(glowNow); under.material.color.copy(glowNow).multiplyScalar(0.8);
+    glowNow.lerp(glowTo.set(GLOW[blue]), calm ? 1 : 1 - Math.exp(-4 * dt)); wash.color.copy(glowNow); face.color.lerp(faceTo, calm ? 1 : 1 - Math.exp(-2.5 * dt)); tallLight.color.lerp(tallTo, calm ? 1 : 1 - Math.exp(-2.5 * dt)); barM.color.copy(glowNow); under.material.color.copy(glowNow).multiplyScalar(0.8);
     // the YouTube player sits exactly on the big screen
     if (!tube.hidden) {
       cam.updateMatrixWorld(); A.set(-MW / 2, MH / 2, 0.056).add(MS).project(cam); B.set(MW / 2, -MH / 2, 0.056).add(MS).project(cam);

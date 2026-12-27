@@ -146,6 +146,7 @@ const pick = (i) => {
   screen.href = `https://www.youtube.com/watch?v=${id}`;
   screen.innerHTML = `<img src="assets/clients/talha-reviews/youtube/${id}.jpg" alt=""><b>Play video</b>`;
   screen.setAttribute("aria-label", `Play ${title}`);
+  $(".films").style.setProperty("--pic", `url("assets/clients/talha-reviews/youtube/${id}.jpg")`);
   $("#ftitle").textContent = title; $("#fviews").textContent = `${views} views`;
   [...$("#list").children].forEach((b, n) => b.setAttribute("aria-pressed", n === i));
 };
@@ -154,6 +155,13 @@ $("#list").addEventListener("click", (e) => { const b = e.target.closest("[data-
 // Plays in place on the real site. Inside a preview frame the link opens YouTube.
 screen.addEventListener("click", (e) => { if (window.self === window.top) { e.preventDefault(); embed(film[0]); } });
 pick(0);
+
+/* The header turns to dark glass while a dark section is under it */
+const bar = $("#bar"), darks = [...document.querySelectorAll(".opening, .navy, .strip, .deep, footer")];
+const under = () => { const y = bar.offsetTop + bar.offsetHeight / 2; bar.classList.toggle("over", darks.some((d) => { const r = d.getBoundingClientRect(); return r.top <= y && r.bottom > y; })); };
+addEventListener("scroll", under, { passive: true });
+addEventListener("resize", under);
+under();
 
 /* Timeline playhead follows the scroll */
 const steps = $("#track"), head = $("#head");
@@ -214,13 +222,9 @@ if (!calm) {
   dissolve();
 }
 
-/* A slow, small float: headings word by word, everything else as a whole */
+/* A slow, small float for reels and cards */
 if (!calm) {
-  document.querySelectorAll("main h2, .part h3").forEach((el) => {
-    if (el.closest(".studio")) return;
-    el.innerHTML = el.textContent.trim().split(/ +/).map((w) => `<span class="w">${esc(w)}</span>`).join(" ");
-  });
-  const afloat = [...document.querySelectorAll(".w, main .btn, .faces img, .wallnote span, .nums div, .hooks .fresh, .hooks h4, .who img, .who h3, .reel, .steps li, .tools li, .screen, .mosaic a, .tabs, .plan, .full, .picked, header .in > a, footer a")].filter((el) => !el.closest(".studio"));
+  const afloat = [...document.querySelectorAll(".hooks .fresh, .reel, .plan, .full, .picked")];
   const onScreen = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("live", e.isIntersecting)));
   afloat.forEach((el, i) => {
     el.classList.add("fl");
