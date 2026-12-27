@@ -17,7 +17,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
   await Promise.all(["700 60px Archivo", "500 30px Archivo", "700 40px Caveat"].map((f) => document.fonts.load(f)));
   const canvas = $("#stage"), box = $("#studio"), touch = matchMedia("(pointer: coarse)").matches, lite = touch || innerWidth < 760 || navigator.hardwareConcurrency < 4;
   const gl = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-  const sharp = () => Math.min(devicePixelRatio, lite ? 1.5 : 1.8, Math.sqrt((lite ? 1.9e6 : 3.9e6) / Math.max(1, box.clientWidth * box.clientHeight)));
+  const sharp = () => Math.min(devicePixelRatio, lite ? 1.5 : 1.8, Math.sqrt((lite ? 1.7e6 : 2.9e6) / Math.max(1, box.clientWidth * box.clientHeight)));
   let slower = 1, ratio = sharp();
   gl.setPixelRatio(ratio);
   canvas.addEventListener("webglcontextlost", () => { box.classList.remove("ready"); box.classList.add("plain"); });
@@ -235,7 +235,6 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
     const strapC = new T.CatmullRomCurve3([V(0.345, 0.36, 0), V(0.5, 0.16, -0.05), V(0.52, 0.012, 0.1), V(0.36, 0.012, 0.3), V(0.52, 0.012, 0.46), V(0.72, 0.012, 0.36)]), strapG = new T.TubeGeometry(strapC, 60, 0.02, 6); strapG.scale(1, 1, 1); add(g, strapG, mat("#3b3329", 0.8));
     ao(0, 0.1, 1.05, 0.95, 0.005, g); mark(g, "camera");
   }
-  const flash = new T.PointLight("#fff6e4", 0, 9, 1.6); flash.position.set(-2, 0.75, 1.7); scene.add(flash);
   // phone on a charging stand, showing the latest reel. Click it to open the reels.
   const phone = group(scene, 2.78, 0, 0.74, -0.2); {
     // it lies on a slim charging pad, so nothing stands in front of the monitor
@@ -353,7 +352,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
   const tallLight = new T.PointLight("#fff4e0", 1.6, 3.6, 2); tallLight.position.set(TS.x + Math.sin(TR) * 0.8, TS.y, TS.z + 0.95); scene.add(tallLight);
   const faceTo = new T.Color("#fff4e0"), tallTo = new T.Color("#fff4e0"), speck = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
   const lightFrom = (im, to) => { if (!im) return; speck.drawImage(im, 0, 0, 1, 1); const [r, g, b] = speck.getImageData(0, 0, 1, 1).data; to.setRGB(r / 255, g / 255, b / 255, T.SRGBColorSpace); const top = Math.max(to.r, to.g, to.b, 0.02); to.multiplyScalar(1 / top).lerp(new T.Color("#fff4e0"), 0.35); };
-  const task = new T.PointLight("#fff0d4", 0, 7, 1.8); task.position.set(0, 2.2, 4.4); scene.add(task);
+  const spare = new T.PointLight("#fff0d4", 0, 7, 1.8); spare.position.set(0, 2.2, 4.4); scene.add(spare); let glowIn = 0, taskIn = 0;
   if (!lite) {
     const moon = new T.SpotLight("#fff0dc", 80, 24, 0.3, 0.25, 1.7); moon.position.set(-8.5, 6.4, 6.5); moon.target.position.set(-1.6, 2.6, -2.3); moon.castShadow = true; moon.shadow.mapSize.setScalar(1024); moon.shadow.bias = -0.0008; moon.shadow.normalBias = 0.03;
     moon.map = paint(256, 256, (g) => { g.fillStyle = "#000"; g.fillRect(0, 0, 256, 256); g.filter = "blur(2px)"; g.fillStyle = "#fff"; for (let y = 14; y < 246; y += 23) { g.fillRect(16, y, 104, 13); g.fillRect(136, y, 104, 13); } }); scene.add(moon, moon.target);
@@ -364,6 +363,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
   if (!lite) {
     shine = new Reflector(new T.PlaneGeometry(32.8, 3.4), { shader: varnish, textureWidth: 1024, textureHeight: 512, multisample: 0, clipBias: 0.002 });
     shine.rotation.x = -Math.PI / 2; shine.position.y = 0.0035; shine.material.transparent = true; shine.material.depthWrite = false; shine.renderOrder = 2; shine.raycast = () => {}; scene.add(shine);
+    const mirror = shine.onBeforeRender; let turnN = 0; shine.onBeforeRender = (...a) => { if (turnN++ % 2 === 0) mirror.apply(shine, a); };
   }
 
   /* ---------- what the screens show ---------- */
@@ -522,9 +522,9 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
   const liquid = (color, roughness) => rim(new T.MeshPhysicalMaterial({ color, roughness, metalness: 0, transmission: 1, thickness: 0.32, ior: 1.36, dispersion: lite ? 0 : 1.6, attenuationColor: new T.Color(color), attenuationDistance: 4, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.7, specularIntensity: 1 }), "#fff3d8", 0.75, 2.6);
   const packs = Object.entries(plans).map(([id, set], n) => {
     const root = group(scene), v2 = (a) => a.map(([x, y]) => new T.Vector2(x, y));
-    const glass = liquid(n === 0 ? "#fff6e2" : "#a9ad92", 0.03); glass.side = T.DoubleSide; glass.thickness = 0.12; glass.attenuationDistance = n === 0 ? 3 : 1.1;
+    const glass = liquid(n === 0 ? "#fff6e2" : "#a9ad92", 0.03); glass.side = T.DoubleSide; glass.thickness = 0.12; glass.attenuationDistance = n === 0 ? 3 : 1.1; const plainG = new T.MeshStandardMaterial({ color: n === 0 ? "#fff0d2" : "#a9ad92", roughness: 0.06, metalness: 0.1, transparent: true, opacity: 0.34, envMapIntensity: 2.4, depthWrite: false });
     const body = add(root, new T.LatheGeometry(new T.SplineCurve(v2([[0.001, 0.075], [0.12, 0.06], [0.22, 0.02], [0.29, 0.002], [0.33, 0.03], [0.336, 0.1], [0.336, 0.4], [0.336, 0.7], [0.334, 0.84], [0.312, 0.95], [0.25, 1.05], [0.18, 1.13], [0.142, 1.21], [0.134, 1.3], [0.134, 1.44]])).getPoints(80), 72), glass); body.renderOrder = 5;
-    const collar = add(root, new T.LatheGeometry(v2([[0.134, 1.43], [0.156, 1.436], [0.162, 1.452], [0.16, 1.5], [0.152, 1.514], [0.146, 1.545], [0.136, 1.556], [0.122, 1.552], [0.119, 1.52], [0.119, 1.42]]), 64), glass); collar.renderOrder = 5;
+    const collar = add(root, new T.LatheGeometry(v2([[0.134, 1.43], [0.156, 1.436], [0.162, 1.452], [0.16, 1.5], [0.152, 1.514], [0.146, 1.545], [0.136, 1.556], [0.122, 1.552], [0.119, 1.52], [0.119, 1.42]]), 64), glass); collar.renderOrder = 5; body.material = collar.material = plainG;
     // cork with its grain, a twine and a wax seal around the neck
     const grain = paint(256, 128, (g) => { g.fillStyle = "#c9a673"; g.fillRect(0, 0, 256, 128); for (let k = 0; k < 420; k++) { g.fillStyle = ["rgba(92,60,28,.5)", "rgba(236,208,160,.5)", "rgba(60,36,14,.55)"][k % 3]; g.beginPath(); g.ellipse(Math.random() * 256, Math.random() * 128, 1 + Math.random() * 4, 0.7 + Math.random() * 1.6, Math.random() * 3, 0, 7); g.fill(); } });
     const lid = group(root, 0, NECK, 0), corkM = mat("#fff", 0.92, 0, { map: grain, bumpMap: grain, bumpScale: 1.5 }); rod(lid, 0.124, 0.112, 0.26, corkM, 0, -0.03, 0, 40); add(lid, new T.TorusGeometry(0.119, 0.006, 10, 40), corkM, 0, 0.097, 0).rotation.x = Math.PI / 2;
@@ -555,7 +555,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
       mark(mesh, `card:${i}`); mesh.renderOrder = 7; scene.add(mesh);
       return { mesh, text, roll: -1, t: 0, pos: V(0, 0, 0), scale: 1, tilt: 0 };
     });
-    return { id, set, root, lid, cards, k: 0, open: 0, up: 0, drop: null, x: n === 0 ? -0.78 : 0.78 };
+    return { id, set, root, lid, cards, glass, plainG, body, collar, k: 0, open: 0, up: 0, drop: null, x: n === 0 ? -0.78 : 0.78 };
   });
   const veil = new T.Mesh(new T.PlaneGeometry(60, 40), new T.MeshBasicMaterial({ color: "#12110f", transparent: true, opacity: 0, depthWrite: false })); veil.position.set(0, 1, 3.6); veil.renderOrder = 6; veil.raycast = () => {}; scene.add(veil);
 
@@ -565,7 +565,6 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
     if (what === "open:plans") peekP = 1; if (what === "close:plans") peekP = 0; if (what === "open:diaries") peekD = 1; if (what === "close:diaries") peekD = 0;
     if (what === "camera") zoom = 1; if (what === "globe") spin = 7; if (what === "phone") buzz = 1; if (what === "keys") typed = 1;
   } });
-  const inside1 = new T.PointLight("#ffc876", 0, 3.4, 1.8); scene.add(inside1);
   const nudge = $("#nudge"); let nudged = "";
 
   /* ---------- where we are ---------- */
@@ -627,8 +626,8 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
     else if (what === "mac") { if (stage !== "home") return; stage = "mac"; dash.play(); }
     else if (what === "reels") { if (stage === "reels") return go("sound"); if (stage !== "home") return; stage = "reels"; }
     else if (what === "reviews" || what === "diaries" || what === "plans") { if (stage !== "home") return; stage = what; }
-    else if (what === "diary") { if (stage === "home") stage = "diaries"; else if (stage === "diaries") { run++; stage = "diary"; page = books[+arg]; openGo = false; later(750, () => { openGo = true; }); } else return; }
-    else if (what === "pack") { if (stage === "home") stage = "plans"; else if (stage === "plans") { run++; stage = "pack"; pack = packs.find((p) => p.id === arg); sel = -1; lidGo = fan = false; later(850, () => { lidGo = true; }); later(1400, () => { fan = true; }); } else return; }
+    else if (what === "diary") { if (stage === "home") stage = "diaries"; else if (stage === "diaries") { run++; pack = null; sel = -1; lidGo = fan = false; stage = "diary"; page = books[+arg]; openGo = false; later(750, () => { openGo = true; }); } else return; }
+    else if (what === "pack") { if (stage === "home") stage = "plans"; else if (stage === "plans") { run++; page = null; stage = "pack"; pack = packs.find((p) => p.id === arg); sel = -1; lidGo = fan = false; later(850, () => { lidGo = true; }); later(1400, () => { fan = true; }); } else return; }
     else if (what === "card") { if (stage !== "pack" && stage !== "card") return; run++; lidGo = fan = true; sel = +arg; stage = "card"; }
     else if (what === "back") {
       run++; stopTube();
@@ -636,7 +635,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
       if (stage === "card") { stage = "pack"; sel = -1; }
       else if (stage === "pack") { stage = "plans"; fan = false; later(550, () => { lidGo = false; }); later(950, () => { pack = null; }); }
       else if (stage === "diary") { stage = "diaries"; openGo = false; later(450, () => { page = null; }); }
-      else stage = "home";
+      else { stage = "home"; pack = page = null; sel = -1; lidGo = fan = openGo = false; }
     }
     show();
   }
@@ -647,6 +646,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
 
   /* ---------- pointer ---------- */
   const ray = new T.Raycaster(), at = new T.Vector2(9, 9), drift = V(0, 0, 0);
+  ray.layers.enable(1);
   let spin = 0, zoom = 0, startX = null, clockAt = 0;
   const targets = { home: () => scene.children, screen: () => [main], mac: () => [mac], reels: () => [tall, ...scene.children.filter((o) => o.isGroup && o !== main)], diaries: () => books.map((b) => b.g), plans: () => packs.map((p) => p.root), pack: () => pack ? pack.cards.map((c) => c.mesh) : [], card: () => pack ? pack.cards.map((c) => c.mesh) : [], reviews: () => notes.map((n) => n.pivot), diary: () => [] };
   const pickAt = (e) => {
@@ -715,7 +715,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
   /* ---------- motion ---------- */
   const damp = (a, b, rate, dt) => calm ? b : a + (b - a) * (1 - Math.exp(-rate * dt)), ease = (x) => x * x * (3 - 2 * x);
   const flat = new T.Quaternion().setFromEuler(new T.Euler(-Math.PI / 2, 0, 0)), up = new T.Quaternion(), A = V(0, 0, 0), B = V(0, 0, 0), C = V(0, 0, 0), qb = new T.Quaternion(), eu = new T.Euler();
-  let pullP = 0, pullD = 0, shownAt = performance.now();
+  let pullP = 0, pullD = 0, shownAt = performance.now(), ease1 = 0;
   function move(dt, now) {
     const t = now / 1000, s = aspect < 1;
     frame();
@@ -729,10 +729,13 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
     const showing = ["pack", "card", "diary"].includes(stage);
     const home = stage === "home"; pullP = damp(pullP, ["plans", "pack", "card"].includes(stage) ? 1.95 : home && peekP ? 1.02 : home && hover === "plans" ? 0.07 : 0, 4, dt); planTray.position.z = pullP;
     pullD = damp(pullD, ["diaries", "diary"].includes(stage) ? 2.1 : home && peekD ? 1.02 : home && hover === "diaries" ? 0.07 : 0, 4, dt);
-    inside1.intensity = damp(inside1.intensity, home && (peekP || peekD) ? 3.2 : 0, 4, dt); inside1.position.set(peekD ? -3.6 : -0.7, -0.72, 2.1); diaryTray.position.z = pullD;
+    glowIn = damp(glowIn, home && (peekP || peekD) ? 3.2 : 0, 4, dt); diaryTray.position.z = pullD;
     veil.material.opacity = damp(veil.material.opacity, showing ? 0.74 : 0, 3.5, dt); veil.visible = veil.material.opacity > 0.01;
 
-    task.intensity = damp(task.intensity, stage === "plans" || stage === "diaries" ? 13 : stage === "diary" ? 5 : 0, 4, dt); task.position.x = stage === "diaries" ? -3.2 : 0;
+    taskIn = damp(taskIn, stage === "plans" || stage === "diaries" ? 13 : stage === "diary" ? 5 : 0, 4, dt);
+    if (home && zoom > 0.02) { spare.color.set("#fff6e4"); spare.intensity = zoom * 90; spare.position.set(-2, 0.75, 1.7); }
+    else if (home) { spare.color.set("#ffc876"); spare.intensity = glowIn; spare.position.set(peekD ? -3.6 : -0.7, -0.72, 2.1); }
+    else { spare.color.set("#fff0d4"); spare.intensity = taskIn; spare.position.set(stage === "diaries" ? -3.2 : 0, 2.2, 4.4); }
     for (const b of books) {
       const mine = b === page; b.k = damp(b.k, mine && stage === "diary" ? 1 : 0, 3.4, dt); b.open = damp(b.open, mine && openGo ? 1 : 0, 3.6, dt); b.up = damp(b.up, stage === "diaries" && hover === `diary:${books.indexOf(b)}` ? 0.06 : 0, 7, dt);
       const k = ease(Math.min(1, b.k)), o = ease(Math.min(1, b.open));
@@ -744,8 +747,8 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
       b.root.position.x = -BW / 2 * (1 - o); b.lid.rotation.y = -o * 3.08;
     }
     for (const p of packs) {
-      const mine = p === pack; p.k = damp(p.k, mine ? 1 : 0, 3.6, dt); p.open = damp(p.open, mine && lidGo ? 1 : 0, 5, dt); p.up = damp(p.up, stage === "plans" && hover === `pack:${p.id}` ? 0.06 : 0, 7, dt);
-      const k = ease(Math.min(1, p.k)); p.root.visible = pullP > 0.02 || p.k > 0.01;
+      const mine = p === pack && ["plans", "pack", "card"].includes(stage); p.k = damp(p.k, mine ? 1 : 0, 3.6, dt); p.open = damp(p.open, mine && lidGo ? 1 : 0, 5, dt); p.up = damp(p.up, stage === "plans" && hover === `pack:${p.id}` ? 0.06 : 0, 7, dt);
+      const k = ease(Math.min(1, p.k)); p.root.visible = pullP > 0.02 || p.k > 0.01; p.body.material = p.collar.material = ["plans", "pack", "card"].includes(stage) ? p.glass : p.plainG;
       A.set(p.x, -0.95 + PD / 2 + p.up, 1.34 + pullP); B.copy(SHOW).add(C.set(0, fan && mine ? (s ? -2.05 : -1.95) : -0.76, -0.2)); p.drop = p.drop ? p.drop.lerp(B, calm ? 1 : 1 - Math.exp(-4 * dt)) : B.clone();
       p.root.position.lerpVectors(A, p.drop, k); p.root.position.y += Math.sin(k * Math.PI) * 0.7; p.root.quaternion.slerpQuaternions(flat, up, k);
       { const o = ease(Math.min(1, p.open)); p.lid.position.set(o * 0.66, NECK + Math.sin(o * Math.PI) * 0.5 - o * 0.42, o * 0.22); p.lid.rotation.set(o * 0.4, 0, -o * 1.5); } p.root.updateMatrixWorld();
@@ -763,7 +766,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
         c.mesh.scale.setScalar(0.62 + (c.scale - 0.62) * fly); { const roll = 1 - ease(Math.min(1, Math.max(0, (c.t - 0.5) / 0.48))), q = roll < 0.004 ? 0 : roll; if (Math.abs(q - c.roll) > 0.003 || (q === 0 && c.roll !== 0)) { c.roll = q; curl(c.mesh.geometry, q); curl(c.text.geometry, q); } }
       });
     }
-    if (shine) shine.visible = ["home", "screen", "reels", "mac"].includes(stage);
+    if (shine) shine.visible = ease1 < 2 && ["home", "screen", "reels", "mac"].includes(stage);
     if (!calm && stage === "home" && now - shownAt > 5200) { shownAt = now; slide = (slide + 1) % slides.length; drawMain(); picture(filmPic((slide + 1) % slides.length)); }
     if (!calm && dash.busy) dash.step(dt);
     if (!calm) speakers.forEach((o) => o.cones.forEach((c, k) => { c.scale.y = 1 + (sound || (!tube.hidden && !tube.classList.contains("quiet")) ? Math.sin(t * (k ? 61 : 37)) * 0.16 * volume : 0); }));
@@ -779,7 +782,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
       moving.forEach((m) => { m.uniforms.t.value = t; });
       fire.quaternion.copy(cam.quaternion); candle.intensity = 1.1 + Math.sin(t * 11) * 0.09 + Math.sin(t * 23.7) * 0.07;
       if (!grab) { spin = damp(spin, 0.12, 1.1, dt); ball.rotation.y += spin * dt; } ball.rotation.x = damp(ball.rotation.x, tip, 9, dt);
-      zoom *= Math.exp(-7 * dt); flash.intensity = zoom > 0.01 ? zoom * 90 : 0;
+      zoom *= Math.exp(-7 * dt);
       if (now - clockAt > 1000) { clockAt = now; setClock(); }
       notes.forEach((n, i) => { n.wig *= Math.exp(-1.6 * dt); n.pivot.rotation.z = n.rz + Math.sin(t * 0.9 + i * 1.9) * 0.006; });
     } else fire.quaternion.copy(cam.quaternion);
@@ -791,12 +794,14 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
     }
   }
 
+  // small detail lives on its own layer: the camera sees it, the mirror does not
+  cam.layers.enable(1); pal.root.traverse((o) => { if (o.geometry?.isInstancedBufferGeometry) o.layers.set(1); }); scene.traverse((o) => { if (o.isInstancedMesh && o !== caps) o.layers.set(1); }); books.forEach((b) => b.g.traverse((o) => o.layers.set(1)));
   /* ---------- loop, only while on screen ---------- */
-  let last = 0, id = 0, warm = 0, was = 0, pace = 16, calmed = 0, ease1 = 0;
+  let last = 0, id = 0, warm = 0, was = 0, pace = 16, calmed = 0;
   const tick = (now) => {
     id = requestAnimationFrame(tick);
     move(Math.min(0.05, (now - last) / 1000 || 0.016), now); last = now;
-    if (warm++ < 3 || now - busy < 2600) gl.shadowMap.needsUpdate = true;
+    if (warm++ < 3 || (now - busy < 2600 && warm % 3 === 0)) gl.shadowMap.needsUpdate = true;
     gl.render(scene, cam);
     if (warm === 2) { box.classList.add("ready"); if (opening) setTimeout(() => { opening = false; slow = performance.now() + 4200; busy = slow; shownAt = slow; }, 900); }
     // keep it smooth: if frames run long, draw fewer pixels
