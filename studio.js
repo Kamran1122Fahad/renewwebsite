@@ -5,6 +5,7 @@ import { RoomEnvironment } from "./assets/vendor/RoomEnvironment.js";
 import { GLTFLoader } from "./assets/vendor/GLTFLoader.js";
 import { MeshoptDecoder } from "./assets/vendor/meshopt_decoder.module.js";
 import { Reflector } from "./assets/vendor/Reflector.js";
+import { dashboard } from "./dashboard.js";
 import { looks, noise, rim, through, flame, caustic, fog, dust, varnish } from "./surfaces.js";
 
 const INK = "#2B2A28", CREAM = "#EFE7D3", MID = "#8b8475", GLOW = ["#ffe2ae", "#4aa8ff"];
@@ -13,9 +14,11 @@ const V = (x, y, z) => new T.Vector3(x, y, z);
 
 export async function startStudio({ plans, films, reels, diaries, reviews, own, progress, calm, inFrame, book, playReel }) {
   await Promise.all(["700 60px Archivo", "500 30px Archivo", "700 40px Caveat"].map((f) => document.fonts.load(f)));
-  const canvas = $("#stage"), box = $("#studio"), lite = innerWidth < 760 || navigator.hardwareConcurrency < 4;
+  const canvas = $("#stage"), box = $("#studio"), touch = matchMedia("(pointer: coarse)").matches, lite = touch || innerWidth < 760 || navigator.hardwareConcurrency < 4;
   const gl = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-  gl.setPixelRatio(Math.min(devicePixelRatio, lite ? 1.5 : 1.8));
+  let ratio = Math.min(devicePixelRatio, lite ? 1.5 : 1.8);
+  gl.setPixelRatio(ratio);
+  canvas.addEventListener("webglcontextlost", () => { box.classList.remove("ready"); box.classList.add("plain"); });
   gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false;
   gl.transmissionResolutionScale = lite ? 0.45 : 0.7;
   gl.toneMapping = T.ACESFilmicToneMapping; gl.toneMappingExposure = 1.25;
@@ -248,8 +251,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
       o.traverse((m) => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; m.raycast = () => {}; if (m.material.map) m.material.map.anisotropy = 8; } }); scene.add(o); busy = performance.now(); return o;
     } catch (e) { console.warn("Room model skipped:", name, e); }
   };
-  model("plant", 2.02, 0, -1.2, 1.35, 0.6); ao(2.02, -1.2, 0.9, 0.9);
-  model("books", 3.3, 3.365, -1.98, 0.62, Math.PI); model("vase-brass", 4.28, 3.365, -1.98, 0.62, 0.4);
+  setTimeout(() => { model("plant", 2.02, 0, -1.2, 1.35, 0.6); model("books", 3.3, 3.365, -1.98, 0.62, Math.PI); model("vase-brass", 4.28, 3.365, -1.98, 0.62, 0.4); }, lite && !calm ? 1800 : 0); ao(2.02, -1.2, 0.9, 0.9);
   // headphones resting on the left speaker
   const phones = group(scene, -5.1, 1.16, -1.3, 0.3), band = add(phones, new T.TorusGeometry(0.27, 0.026, 12, 40, Math.PI), dark, 0, 0.16, 0); band.scale.y = 1.15;
   for (const s of [-1, 1]) { const c = rod(phones, 0.13, 0.13, 0.09, dark, s * 0.27, 0.15, 0); c.rotation.z = Math.PI / 2; const p = rod(phones, 0.115, 0.115, 0.06, new T.MeshStandardMaterial({ ...hide, color: "#5b5248" }), s * 0.21, 0.15, 0); p.rotation.z = Math.PI / 2; }
@@ -278,7 +280,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
   }
 
   /* ---------- what the screens show ---------- */
-  let macAt2 = performance.now(), slide = 0, reel = 0, video = null, videoTex = null, sound = false, token = 0;
+  let slide = 0, reel = 0, video = null, videoTex = null, sound = false, token = 0;
   const slides = films.map((f) => ({ kind: "film", f }));
   async function drawMain() {
     const s = slides[slide], my = slide, im = s.kind === "film" ? await picture(`assets/clients/talha-reviews/youtube/${s.f[0]}.jpg`) : null;
@@ -296,37 +298,15 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
     });
     mainM.needsUpdate = true;
   }
-  // The laptop: one calm screen with the overall progress
-  let macT = calm ? 1 : 0;
-  const macC = document.createElement("canvas"); macC.width = lite ? 1120 : 1600; macC.height = macC.width / 1.6;
-  const mg = macC.getContext("2d"), macTex = new T.CanvasTexture(macC); macTex.colorSpace = T.SRGBColorSpace; macTex.anisotropy = 8; macM.map = macTex;
-  mg.type = (size, weight = 700, wide = true) => { mg.font = `${weight} ${size}px Archivo, Arial, sans-serif`; if ("fontStretch" in mg) mg.fontStretch = wide ? "expanded" : "normal"; };
-  const months = [], total = progress.curve.reduce((a, c) => a + c[1], 0);
-  { let sum = 0; const t0 = +new Date(progress.curve[0][0]), t1 = +new Date(progress.curve.at(-1)[0]); progress.curve.forEach(([d, v]) => { sum += v; months.push([(+new Date(d) - t0) / (t1 - t0), sum / total]); }); }
-  const countTo = (n, p) => { const m = String(n).match(/^([\d.]+)([MK+]*)$/); if (!m || p >= 1) return n; return (parseFloat(m[1]) * p).toFixed((m[1].split(".")[1] || "").length) + m[2]; };
-  function drawMac(p) {
-    const g = mg, e = 1 - (1 - p) ** 3, W = 1600, H = 1000; g.setTransform(macC.width / W, 0, 0, macC.width / W, 0, 0);
-    const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, "#38342d"); bg.addColorStop(0.5, "#262320"); bg.addColorStop(1, "#191715"); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    const halo = g.createRadialGradient(1180, 700, 20, 1180, 700, 760); halo.addColorStop(0, "rgba(239,219,170,.24)"); halo.addColorStop(1, "rgba(239,219,170,0)"); g.fillStyle = halo; g.fillRect(0, 0, W, H);
-    // the curve fills the lower half, edge to edge
-    const X = (u) => u * W, Y = (v) => 905 - v * 430, upTo = e, pts = months.filter((q) => q[0] <= upTo + 0.001);
-    if (pts.length > 1) {
-      const line = () => { g.beginPath(); g.moveTo(X(pts[0][0]), Y(pts[0][1])); for (let k = 1; k < pts.length; k++) { const a = pts[k - 1], b = pts[k], mx = (X(a[0]) + X(b[0])) / 2; g.bezierCurveTo(mx, Y(a[1]), mx, Y(b[1]), X(b[0]), Y(b[1])); } };
-      const end = pts.at(-1), fill = g.createLinearGradient(0, 420, 0, H); fill.addColorStop(0, "rgba(243,230,196,.5)"); fill.addColorStop(1, "rgba(243,230,196,0)");
-      line(); g.lineTo(X(end[0]), H); g.lineTo(0, H); g.closePath(); g.fillStyle = fill; g.fill();
-      line(); g.strokeStyle = "#FBF1D8"; g.lineWidth = 7; g.lineJoin = g.lineCap = "round"; g.shadowColor = "rgba(255,236,190,.8)"; g.shadowBlur = 26; g.stroke(); g.shadowBlur = 0;
-      if (p < 1) { g.fillStyle = "#fff"; g.beginPath(); g.arc(X(end[0]), Y(end[1]), 13, 0, 7); g.fill(); }
-    }
-    g.fillStyle = "#FBF4E2"; g.type(214); g.fillText(countTo(progress.big[0], e), 84, 290); g.type(44, 500, false); g.fillStyle = "rgba(251,244,226,.72)"; g.fillText(progress.big[1], 96, 362);
-    // three small glass tiles
-    progress.small.forEach(([n, l], k) => {
-      const y = 84 + k * 138, x = 1130; g.save(); g.globalAlpha = Math.min(1, Math.max(0, p * 3 - k * 0.5)); g.beginPath(); g.roundRect(x, y, 386, 116, 30); const gl2 = g.createLinearGradient(x, y, x + 386, y + 116); gl2.addColorStop(0, "rgba(255,250,235,.24)"); gl2.addColorStop(1, "rgba(255,250,235,.07)"); g.fillStyle = gl2; g.fill(); g.strokeStyle = "rgba(255,250,235,.4)"; g.lineWidth = 2; g.stroke();
-      g.fillStyle = "#FBF4E2"; g.type(48); g.fillText(n, x + 30, y + 74); g.textAlign = "right"; g.type(29, 500, false); g.fillStyle = "rgba(251,244,226,.75)"; g.fillText(l, x + 358, y + 71); g.textAlign = "left"; g.restore();
-    });
-    g.fillStyle = "rgba(251,244,226,.72)"; g.type(30, 500, false); g.fillText("July", 40, 966); g.textAlign = "center"; g.fillText("Talha Reviews AI, reel views", W / 2, 966); g.textAlign = "right"; g.fillText("December", W - 40, 966); g.textAlign = "left";
-    macTex.needsUpdate = true;
-  }
-  drawMac(macT);
+  // The laptop: a working dashboard. Tabs, hover figures and rows that play the video they name.
+  const macC = document.createElement("canvas"); macC.width = lite ? 1200 : 1920; macC.height = macC.width / 1.6;
+  const macTex = new T.CanvasTexture(macC); macTex.colorSpace = T.SRGBColorSpace; macTex.anisotropy = 12; macM.map = macTex; macM.transparent = true; macFace.renderOrder = 4.5;
+  const dash = dashboard({
+    canvas: macC, narrow: box.clientWidth < box.clientHeight * 0.9, big: progress.big[0], ai: progress.ai, top: progress.top, films,
+    changed: () => { macTex.needsUpdate = true; }, onReel: (id, title) => playReel(id, title),
+    onFilm: (n) => { slide = n; stage = "screen"; drawMain(); preview(); show(); },
+  });
+  dash.still = calm; dash.onTab = () => show(); dash.draw();
   async function drawTall(withSound = false) {
     const r = reels[reel], my = ++token;
     sound = withSound;
@@ -462,9 +442,9 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
   function show() {
     const names = pack ? pack.set.cards.map((c) => c.name) : [], s = slides[slide], r = reels[reel];
     const view = {
-      home: ["Video editing\nfor AI channels", "", [["YouTube", "screen", 1], ["Reels", "reels"], ["Progress", "mac"], ["Client diaries", "diaries"], ...(notes.length ? [[own ? "Notes" : "Reviews", "reviews"]] : []), ["Plans", "plans"]], ""],
+      home: ["", touch && box.clientWidth < box.clientHeight ? "Swipe to look around" : "", [["YouTube", "screen", 1], ["Reels", "reels"], ["Progress", "mac"], ["Client diaries", "diaries"], ...(notes.length ? [[own ? "Notes" : "Reviews", "reviews"]] : []), ["Plans", "plans"]], ""],
       screen: ["", "", [[inFrame ? "Play this video" : "Play with sound", "play", 1]], "Back to the studio"],
-      mac: ["", "", [["See the plans", "toplans", 1]], "Back to the studio"],
+      mac: ["", "", [["Overview", "tab:overview"], ["Reels", "tab:reels"], ["YouTube", "tab:youtube"]].map((b) => [...b, b[1] === `tab:${dash.tab}`]), "Back to the studio"],
       reels: ["", `${r.who}: ${r.title}`, r.ig ? [["Play this reel", "sound", 1]] : [[sound ? "Stop" : "Play with sound", "sound", 1]], "Back to the studio"],
       reviews: [own ? "My notes on clients" : "What clients say", "", [], "Back to the studio"],
       diaries: ["Pick a client diary", "", books.map((b, i) => [b.d.name, `diary:${i}`]), "Close the drawer"],
@@ -503,12 +483,12 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
       if (inFrame) { const a = Object.assign(document.createElement("a"), { href: `https://www.youtube.com/watch?v=${f[0]}`, target: "_blank", rel: "noopener" }); a.click(); return; }
       run++; playTube(false); return;
     }
-    if (what === "toplans") { stage = "plans"; show(); return; }
+    if (what === "tab") { dash.open(arg); return; }
     if (what === "sound") { const r = reels[reel]; if (r.ig) playReel(r.ig, r.title); else { drawTall(!sound); } show(); return; }
     if (what === "book") { if (sel >= 0) book(pack.set.cards[sel].name); return; }
     if (what === "theirs") { const i = reels.findIndex((x) => x.slug === page.d.slug); run++; openGo = false; page = null; reel = i; stage = "reels"; drawTall(); show(); return; }
     if (what === "screen") { if (stage === "screen") return go("play"); if (stage !== "home") return; stage = "screen"; preview(); }
-    else if (what === "mac") { if (stage !== "home") return; stage = "mac"; if (!calm) macT = 0; }
+    else if (what === "mac") { if (stage !== "home") return; stage = "mac"; dash.play(); }
     else if (what === "reels") { if (stage === "reels") return go("sound"); if (stage !== "home") return; stage = "reels"; }
     else if (what === "reviews" || what === "diaries" || what === "plans") { if (stage !== "home") return; stage = what; }
     else if (what === "diary") { if (stage === "home") stage = "diaries"; else if (stage === "diaries") { run++; stage = "diary"; page = books[+arg]; openGo = false; later(750, () => { openGo = true; }); } else return; }
@@ -539,7 +519,11 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
     return ray.intersectObjects(targets[stage](), true).find((h) => !h.object.isPoints && h.object.renderOrder !== 1 && h.object.renderOrder !== 4 && h.object.renderOrder !== 5)?.object.userData.act || "";
   };
   let grab = null, tip = 0, twist = null;
+  const macUV = (e) => { const r = canvas.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam); return ray.intersectObject(macFace)[0]?.uv; };
+  let slideX = null, swiped = 0;
   canvas.addEventListener("pointermove", (e) => {
+    if (stage === "mac") { const uv = macUV(e); canvas.style.cursor = uv && dash.move(uv.x, 1 - uv.y) ? "pointer" : ""; if (!uv) dash.leave(); return; }
+    if (e.pointerType === "touch" && !twist && !grab) { if (slideX !== null && stage === "home" && aspect < 1) { near = true; panTo = Math.max(-3.1, Math.min(3.3, panTo - (e.clientX - slideX) * 5.6 / canvas.clientWidth)); slideX = e.clientX; } return; }
     if (twist) { setVolume(volume + (e.clientX - twist.x - e.clientY + twist.y) * 0.006); twist = { x: e.clientX, y: e.clientY }; return; }
     if (grab) { const dx = e.clientX - grab.x, dy = e.clientY - grab.y; ball.rotation.y += dx * 0.011; tip = Math.max(-0.7, Math.min(0.7, tip + dy * 0.006)); spin = dx * 0.5; grab = { x: e.clientX, y: e.clientY }; return; }
     const was = hover; hover = pickAt(e); canvas.style.cursor = hover === "globe" ? "grab" : hover === "vol" ? "ew-resize" : hover ? "pointer" : "";
@@ -547,36 +531,44 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
     if (hover === "reviews") notes.forEach((n) => { if (was !== "reviews") n.wig = 1; });
   });
   canvas.addEventListener("pointerleave", () => { hover = ""; at.set(0, 0); });
-  canvas.addEventListener("pointerdown", (e) => { startX = e.clientX; const on = pickAt(e); if (on === "vol") { twist = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); } if (on === "globe") { grab = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); canvas.style.cursor = "grabbing"; } });
-  for (const n of ["pointerup", "pointercancel"]) canvas.addEventListener(n, () => { grab = twist = null; canvas.style.cursor = ""; });
+  canvas.addEventListener("pointerdown", (e) => { startX = slideX = e.clientX; if (stage === "mac") return; const on = pickAt(e); if (on === "vol") { twist = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); } if (on === "globe") { grab = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); canvas.style.cursor = "grabbing"; } });
+  for (const n of ["pointerup", "pointercancel"]) canvas.addEventListener(n, (e) => {
+    // a finger swipe never becomes a click, so it is read here
+    if (e.pointerType === "touch") { const dx = e.clientX - (startX ?? e.clientX); if (n === "pointerup" && !grab && !twist && !sides.hidden && Math.abs(dx) > 40) { startX = null; swiped = performance.now(); turn(dx < 0 ? 1 : -1); } at.set(0, 0); hover = ""; }
+    slideX = grab = twist = null; canvas.style.cursor = "";
+  });
   canvas.addEventListener("click", (e) => {
     const dx = startX === null ? 0 : e.clientX - startX; startX = null;
+    if (performance.now() - swiped < 400) return;
+    if (stage === "mac") { const uv = macUV(e); if (uv) dash.click(uv.x, 1 - uv.y); return; }
+    if (stage === "home" && Math.abs(dx) > 10) return;
     if (Math.abs(dx) > 40 && !sides.hidden) return turn(dx < 0 ? 1 : -1);
     const a = pickAt(e); if (a) go(a === `card:${sel}` && stage === "card" ? "book" : a);
   });
 
   /* ---------- camera ---------- */
   const eye = V(0, 0, 0), look = V(0, 0, 0), wantEye = V(0, 0, 0), wantLook = V(0, 0, 0), SHOW = V(0, 1.3, 4.9);
-  let aspect = 1;
+  // It opens close on the screen, then pulls back until the whole room is in view. On a phone a sideways swipe looks around.
+  let aspect = 1, opening = !calm, near = false, pan = 0, panTo = 0, slow = 0;
   scene.updateMatrixWorld(true);
-  const macTo = macFace.getWorldDirection(V(0, 0, 0)), macAt = macFace.getWorldPosition(V(0, 0, 0)); macAt.y -= 0.12;
+  const macTo = macFace.getWorldDirection(V(0, 0, 0)), macAt = macFace.getWorldPosition(V(0, 0, 0)); macAt.y -= 0.02;
   const frame = () => {
     const s = aspect < 1;
     const [c, d, w, h] = {
-      home: [V(s ? -0.25 : -0.1, s ? 1.35 : 1.78, 0), V(0, 0.12, 1), s ? 4.9 : 10.6, s ? 6.6 : 6.8],
+      home: opening ? [V(-0.25, s ? 1.4 : 1.7, 0), V(0, 0.05, 1), s ? 4.6 : 5.4, 3.4] : [V(s ? 0.02 + pan : -0.1, s ? 1.2 : 1.6, 0), V(0, s ? 0.2 : 0.12, 1), s ? (near ? 5.6 : 9.7) : 10.6, 6.5],
       screen: [V(MS.x, MS.y - (s ? 0.1 : 0.2), MS.z), V(0, 0, 1), s ? 4.55 : 4.9, s ? 4.4 : 4],
-      mac: [macAt, macTo, s ? 2.05 : 2.6, s ? 2.6 : 2.15],
+      mac: [macAt, macTo, s ? 1.98 : 2.3, s ? 2.6 : 2.02],
       reels: [V(TS.x + (s ? 0 : 0.42), TS.y - 0.58, TS.z), V(Math.sin(TR) * 0.55, 0.03, Math.cos(TR)), s ? 1.9 : 3.6, 4.5],
-      reviews: [V(-3.5, 3.4, -2.2), V(0.12, 0.02, 1), s ? 2.7 : 4, s ? 4.2 : 3],
+      reviews: [V(-3.5, 3.4, -2.2), V(0.12, 0.02, 1), s ? 2.3 : 4, s ? 4 : 3],
       diaries: [V(-3.55, -0.5, 2.55), V(0, 1.55, 1), s ? 3.1 : 4.4, 3.4],
-      plans: [V(0, -0.5, 2.6), V(0, 1.5, 1), s ? 3.9 : 4.8, 3.4],
+      plans: [V(0, -0.5, 2.6), V(0, 1.5, 1), s ? 3.3 : 4.8, 3.4],
       diary: [SHOW, V(0, 0, 1), s ? 2.06 : 2.7, s ? 3.1 : 2.12],
     }[stage] || [SHOW, V(0, 0.02, 1), s ? 2.5 : 4.2, s ? 4 : 3.5];
     const tan = Math.tan(cam.fov * Math.PI / 360);
     wantLook.copy(c); wantEye.copy(d).normalize().multiplyScalar(Math.max(h / 2 / tan, w / 2 / (tan * aspect))).add(c);
   };
-  const size = () => { const w = box.clientWidth, h = box.clientHeight; gl.setSize(w, h, false); aspect = w / h; cam.aspect = aspect; cam.updateProjectionMatrix(); busy = performance.now(); };
-  new ResizeObserver(size).observe(box); size(); frame(); look.copy(wantLook); eye.copy(wantEye); if (!calm) { eye.z += 3.4; eye.y += 1.4; }
+  const size = () => { const w = box.clientWidth, h = box.clientHeight; gl.setSize(w, h, false); aspect = w / h; cam.aspect = aspect; scene.fog.near = aspect < 1 ? 34 : 16; scene.fog.far = aspect < 1 ? 80 : 34; cam.updateProjectionMatrix(); busy = performance.now(); };
+  new ResizeObserver(size).observe(box); size(); frame(); look.copy(wantLook); eye.copy(wantEye);
 
   /* ---------- motion ---------- */
   const damp = (a, b, rate, dt) => calm ? b : a + (b - a) * (1 - Math.exp(-rate * dt)), ease = (x) => x * x * (3 - 2 * x);
@@ -585,7 +577,8 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
   function move(dt, now) {
     const t = now / 1000, s = aspect < 1;
     frame();
-    for (const k of ["x", "y", "z"]) { eye[k] = damp(eye[k], wantEye[k], 2.9, dt); look[k] = damp(look[k], wantLook[k], 2.9, dt); }
+    for (const k of ["x", "y", "z"]) { eye[k] = damp(eye[k], wantEye[k], now < slow ? 1.5 : 2.9, dt); look[k] = damp(look[k], wantLook[k], now < slow ? 1.5 : 2.9, dt); }
+    pan = damp(pan, near ? panTo : 0, 6, dt);
     const sway = Math.abs(at.x) > 1 || calm || stage === "screen" || stage === "mac" ? 0 : stage === "home" ? 1 : 0.4;
     drift.x = damp(drift.x, at.x * 0.13 * sway, 2, dt); drift.y = damp(drift.y, at.y * 0.06 * sway, 2, dt);
     cam.position.copy(eye).add(drift); if (!calm && stage === "home") cam.position.x += Math.sin(t * 0.25) * 0.04;
@@ -629,7 +622,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
     }
     if (shine) shine.visible = ["home", "screen", "reels", "mac"].includes(stage);
     if (!calm && stage === "home" && now - shownAt > 5200) { shownAt = now; slide = (slide + 1) % slides.length; drawMain(); picture(filmPic((slide + 1) % slides.length)); }
-    if (!calm && macT < 1) { macT = Math.min(1, macT + dt / 2.2); drawMac(macT); }
+    if (!calm && dash.busy) dash.step(dt);
     if (!calm) speakers.forEach((o) => o.cones.forEach((c, k) => { c.scale.z = 1 + (sound || (!tube.hidden && !tube.classList.contains("quiet")) ? Math.sin(t * (k ? 61 : 37)) * 0.16 * volume : 0); }));
     // the living bits
     if (!calm) {
@@ -648,13 +641,16 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
   }
 
   /* ---------- loop, only while on screen ---------- */
-  let last = 0, id = 0, warm = 0;
+  let last = 0, id = 0, warm = 0, was = 0, pace = 16, calmed = 0;
   const tick = (now) => {
     id = requestAnimationFrame(tick);
     move(Math.min(0.05, (now - last) / 1000 || 0.016), now); last = now;
     if (warm++ < 3 || now - busy < 2600) gl.shadowMap.needsUpdate = true;
     gl.render(scene, cam);
-    if (warm === 2) box.classList.add("ready");
+    if (warm === 2) { box.classList.add("ready"); if (opening) setTimeout(() => { opening = false; slow = performance.now() + 4200; busy = slow; shownAt = slow; }, 900); }
+    // keep it smooth: if frames run long, draw fewer pixels
+    if (warm > 40) { const ms = now - was; if (ms < 200) pace += (ms - pace) * 0.05; if (pace > 27 && ratio > 0.9 && now > calmed) { ratio = Math.max(0.9, ratio * 0.82); gl.setPixelRatio(ratio); size(); calmed = now + 2500; pace = 16; } }
+    was = now;
   };
   new IntersectionObserver(([e]) => {
     shown = e.isIntersecting; cancelAnimationFrame(id);

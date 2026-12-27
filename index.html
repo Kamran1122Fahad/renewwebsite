@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Kamran Visuals</title>
 <meta name="claude:search" content="Portfolio website of video editor and motion designer Kamran. Offers bulk video editing and a managed AI avatar content system for AI and automation channels. Opens in a 3D editing studio with two screens, client diaries, plan packs and review notes, then client work, YouTube videos, thumbnails, monthly packages and an enquiry form in cream and dark grey.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Bulk video editing with AI for AI and automation channels. Topics, scripts, AI avatar, editing and delivery, managed every month by Kamran.">
 <meta name="theme-color" content="#1A1815">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -15,11 +15,11 @@
 </head>
 <body id="top">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lens" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".006 .014" numOctaves="2" seed="4" result="n"/><feGaussianBlur in="n" stdDeviation="3" result="s"/><feDisplacementMap in="SourceGraphic" in2="s" scale="46" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
-<script>if(navigator.userAgentData?.brands?.some(b=>b.brand==="Chromium"))document.documentElement.classList.add("lens")</script>
+<script>if(navigator.userAgentData?.brands?.some(b=>b.brand==="Chromium")&&matchMedia("(min-width:761px) and (pointer:fine)").matches)document.documentElement.classList.add("lens")</script>
 <header class="over" id="bar"><div class="in">
   <a href="#top" aria-label="Kamran, back to top"><img src="assets/logo/k-ink.svg" alt=""></a>
-  <nav aria-label="Main"><a href="#ai">Case study</a><a href="#work">Work</a><a href="#system">System</a><a href="#pricing">Pricing</a></nav>
-  <div class="end-cell"><a class="btn" href="#contact">Start a project</a></div>
+  <nav id="nav" aria-label="Main"><a href="#ai">Case study</a><a href="#work">Work</a><a href="#system">System</a><a href="#pricing">Pricing</a></nav>
+  <div class="end-cell"><a class="btn" href="#contact">Start a project</a><button type="button" class="menu" id="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu"></button></div>
 </div></header>
 
 <main>
@@ -28,8 +28,8 @@
   <canvas id="stage" aria-hidden="true"></canvas>
   <div class="tube" id="tube" hidden></div>
   <div class="intro">
-    <h1>Your AI channel’s videos, made in bulk</h1>
-    <p class="lead">I run the whole content system for AI and automation channels: topics, scripts, AI avatar, editing and delivery, every month.</p>
+    <h1>Video editing for AI channels</h1>
+    <p class="lead">Topics, scripts, AI avatar and editing, every month.</p>
     <a class="btn hot" href="#contact">Get a content plan</a>
   </div>
   <div class="hud">
@@ -96,6 +96,7 @@
   <div class="films">
     <div><a class="screen" id="screen" target="_blank" rel="noopener"><img alt=""><b>Play video</b></a><p class="now"><span id="ftitle"></span><span id="fviews"></span></p></div>
     <div class="list" id="list" tabindex="0" aria-label="YouTube videos"></div>
+    <button type="button" class="btn more" id="more">Show all videos</button>
   </div>
 </div></section>
 

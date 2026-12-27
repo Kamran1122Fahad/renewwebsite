@@ -202,13 +202,8 @@ const DIARIES = [
     shots: ["assets/loops/fahad-films-01.jpg", "assets/loops/fahad-films-02.jpg"] },
 ];
 
-// The laptop: one overall progress screen. The curve adds up AI_ALL by posting date.
-const viewsOf = (v) => parseFloat(v) * (v.endsWith("M") ? 1e6 : 1e3);
-const PROGRESS = {
-  big: ["100M+", "views on my edits"],
-  small: [["1.7M", "top video"], ["1.5M", "top reel"], ["13.8M", "AI reels"]],
-  curve: AI_ALL.map((r) => [r[1], viewsOf(r[2])]),
-};
+// The laptop dashboard. It adds everything up from AI_ALL, AI_TOP and FILMS.
+const PROGRESS = { big: ["100M+", "views on my edits"], ai: AI_ALL, top: AI_TOP };
 
 // Sticky notes on the studio wall. As soon as one review has text, the wall shows only real reviews.
 // "text" must hold words the client really sent.

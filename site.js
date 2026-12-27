@@ -7,7 +7,7 @@ const loop = (slug, no) => `<img src="assets/loops/${slug}-${no}.jpg" alt="" loa
 /* Render the work from work.js */
 const cover = ([id, title, views, file], cls, label) => file
   ? `<button type="button" class="${cls}" data-reel="${AI_SLUG}/${id}" aria-label="Play ${esc(title)}">${loop(AI_SLUG, id)}${label}</button>`
-  : `<a class="${cls}" data-ig="${id}" href="https://www.instagram.com/reel/${id}/" target="_blank" rel="noopener" aria-label="Play ${esc(title)}"><img src="assets/thumbnails/ai-${id}.jpg" alt="">${label}</a>`;
+  : `<a class="${cls}" data-ig="${id}" href="https://www.instagram.com/reel/${id}/" target="_blank" rel="noopener" aria-label="Play ${esc(title)}"><img src="assets/thumbnails/ai-${id}.jpg" alt="" loading="lazy" decoding="async">${label}</a>`;
 const views = (n) => `<span class="count" data-n="${n}">${n}</span> views`;
 $("#wall").innerHTML = AI_REELS.map((r, i) => cover(r, `cam${i === 0 ? " on" : ""}`, `<em></em><b>${esc(r[1])}<small>${views(r[2])}</small></b><i></i>`)).join("");
 $("#hooks").innerHTML = AI_TOP.map((r) => `<article>${cover(r, "fresh", `<em></em><b hidden>${esc(r[1])}</b>`)}<div><h4>${esc(r[4])}</h4><p class="big">${views(r[2])}</p></div></article>`).join("");
@@ -20,9 +20,15 @@ $("#chart").innerHTML = AI_ALL.map(([id, d, v], i) => `<a href="https://www.inst
 $("#axis").innerHTML = AI_ALL.map(([, d], i) => i === 0 || d.slice(0, 7) !== AI_ALL[i - 1][1].slice(0, 7) ? `<span style="left:${(i / AI_ALL.length * 100).toFixed(2)}%">${day(d, { month: "short" })}</span>` : "").join("");
 const read = $("#read"), hint = read.textContent;
 const tell = (e) => { const a = e.target.closest("[data-i]"); if (a) { const [, d, v] = AI_ALL[a.dataset.i]; read.textContent = `${day(d, { day: "numeric", month: "long" })}: ${v} views`; } };
-$("#chart").addEventListener("pointerover", tell);
+const chart = $("#chart"), thumb = matchMedia("(pointer: coarse)").matches;
+chart.addEventListener("pointerover", tell);
+// On a phone the bars are thin: slide a finger along them to read, tap the same bar again to watch
+let picked = null;
+const slideTo = (x, y) => { const a = document.elementFromPoint(x, y)?.closest("#chart [data-i]"); if (!a) return; chart.querySelector(".now-bar")?.classList.remove("now-bar"); a.classList.add("now-bar"); tell({ target: a }); return a; };
+chart.addEventListener("touchmove", (e) => { const t = e.touches[0]; picked = slideTo(t.clientX, t.clientY) || picked; }, { passive: true });
+chart.addEventListener("click", (e) => { const a = e.target.closest("[data-i]"); if (!thumb || !a || a === picked) return; e.preventDefault(); e.stopPropagation(); picked = slideTo(e.clientX, e.clientY) || a; read.textContent += ". Tap again to watch"; });
 $("#chart").addEventListener("focusin", tell);
-$("#chart").addEventListener("pointerleave", () => { read.textContent = hint; });
+$("#chart").addEventListener("pointerleave", (e) => { if (e.pointerType === "touch") return; read.textContent = hint; });
 $("#clients").insertAdjacentHTML("beforeend", CLIENTS.map((c) => `<article class="client"><div class="who"><img src="assets/clients/${c.slug}/profile/avatar-full.jpg" alt="" loading="lazy"><h3>${esc(c.name)}</h3><a class="text" href="${c.link}" target="_blank" rel="noopener">${esc(c.handle)}</a></div><div class="reels">${c.reels.map(([no, title]) => `<button type="button" class="reel" data-reel="${c.slug}/${no}" aria-label="Play ${esc(c.name)}: ${esc(title)}"><span>${loop(c.slug, no)}<em></em></span></button>`).join("")}</div></article>`).join(""));
 $("#mosaic").innerHTML = THUMBS.map(([id, src]) => `<a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener" aria-label="Watch this video on YouTube"><img src="${src}" alt="Thumbnail design" loading="lazy"></a>`).join("");
 
@@ -66,10 +72,14 @@ if (!calm) { $("#chart").classList.add("flat"); grown.observe($("#chart")); }
 
 /* Plan tabs */
 const tabs = [...document.querySelectorAll("[role=tab]")];
+// Phones show the plans as a row to swipe, starting on the recommended one
+const middle = (panel) => { const c = panel.children[1]; if (panel.scrollWidth > panel.clientWidth) panel.scrollLeft = c.offsetLeft - (panel.clientWidth - c.offsetWidth) / 2; };
+middle($("#p-sys"));
+addEventListener("load", () => middle($("#p-sys")));
 const openTab = (t) => tabs.forEach((x) => {
   const on = x === t, panel = document.getElementById(x.getAttribute("aria-controls"));
   x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; panel.hidden = !on;
-  if (on) panel.querySelectorAll(".count").forEach(roll);
+  if (on) { panel.querySelectorAll(".count").forEach(roll); middle(panel); }
 });
 tabs.forEach((t, i) => {
   t.addEventListener("click", () => openTab(t));
@@ -156,9 +166,17 @@ $("#list").addEventListener("click", (e) => { const b = e.target.closest("[data-
 screen.addEventListener("click", (e) => { if (window.self === window.top) { e.preventDefault(); embed(film[0]); } });
 pick(0);
 
+$("#more").onclick = (e) => { $("#list").classList.add("all"); e.currentTarget.hidden = true; };
+
+/* Phone menu */
+const menu = $("#menu"), setMenu = (on) => { $("#bar").classList.toggle("open", on); menu.setAttribute("aria-expanded", on); };
+menu.onclick = () => setMenu(menu.getAttribute("aria-expanded") !== "true");
+document.addEventListener("click", (e) => { if (!e.target.closest("#menu")) setMenu(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
+
 /* The header turns to dark glass while a dark section is under it */
 const bar = $("#bar"), darks = [...document.querySelectorAll(".opening, .navy, .strip, .deep, footer")];
-const under = () => { const y = bar.offsetTop + bar.offsetHeight / 2; bar.classList.toggle("over", darks.some((d) => { const r = d.getBoundingClientRect(); return r.top <= y && r.bottom > y; })); };
+const under = () => { const y = bar.offsetTop + 32; bar.classList.toggle("over", darks.some((d) => { const r = d.getBoundingClientRect(); return r.top <= y && r.bottom > y; })); };
 addEventListener("scroll", under, { passive: true });
 addEventListener("resize", under);
 under();
@@ -222,8 +240,8 @@ if (!calm) {
   dissolve();
 }
 
-/* A slow, small float for reels and cards */
-if (!calm) {
+/* A slow, small float for reels and cards. Phones skip it to save battery. */
+if (!calm && !thumb) {
   const afloat = [...document.querySelectorAll(".hooks .fresh, .reel, .plan, .full, .picked")];
   const onScreen = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("live", e.isIntersecting)));
   afloat.forEach((el, i) => {
