@@ -236,9 +236,10 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
   }
   const flash = new T.PointLight("#fff6e4", 0, 9, 1.6); flash.position.set(-2, 0.75, 1.7); scene.add(flash);
   // phone on a charging stand, showing the latest reel. Click it to open the reels.
-  const phone = group(scene, 2.72, 0, 0.62, -0.34); {
-    rod(phone, 0.2, 0.215, 0.03, steel, 0, 0.015, 0, 56); rod(phone, 0.165, 0.165, 0.004, mat("#e6dfce", 0.6), 0, 0.032, 0, 48); const arm = rod(phone, 0.026, 0.03, 0.5, steel, 0, 0.26, -0.07, 24); arm.rotation.x = 0.12;
-    const p = group(phone, 0, 0.56, 0.03); p.rotation.x = -0.2; const puck = rod(p, 0.12, 0.12, 0.03, steel, 0, 0, -0.04, 40); puck.rotation.x = Math.PI / 2;
+  const phone = group(scene, 2.78, 0, 0.74, -0.2); {
+    // it lies on a slim charging pad, so nothing stands in front of the monitor
+    rod(phone, 0.25, 0.26, 0.022, steel, 0, 0.012, 0, 56); rod(phone, 0.225, 0.225, 0.004, mat("#3a342c", 0.85), 0, 0.025, 0, 48);
+    const p = group(phone, 0, 0.056, 0); p.rotation.x = -Math.PI / 2 + 0.045;
     const ph = (w, h, q) => { const s = new T.Shape(); s.moveTo(-w / 2 + q, -h / 2); s.lineTo(w / 2 - q, -h / 2); s.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + q); s.lineTo(w / 2, h / 2 - q); s.quadraticCurveTo(w / 2, h / 2, w / 2 - q, h / 2); s.lineTo(-w / 2 + q, h / 2); s.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - q); s.lineTo(-w / 2, -h / 2 + q); s.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + q, -h / 2); return s; };
     const shell = new T.ExtrudeGeometry(ph(0.4, 0.84, 0.062), { depth: 0.026, bevelEnabled: true, bevelSize: 0.007, bevelThickness: 0.007, bevelSegments: 4, curveSegments: 14 }); shell.translate(0, 0, -0.02); add(p, shell, mat("#a79f90", 0.3, 0.9));
     const glassF = new T.ShapeGeometry(ph(0.402, 0.842, 0.06), 14), glassP = add(p, glassF, mat("#050505", 0.12), 0, 0, 0.0136, false);
@@ -250,7 +251,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
       g.fillStyle = "#000"; g.beginPath(); g.roundRect(w / 2 - 62, 20, 124, 36, 18); g.fill(); g.fillStyle = "#fff"; g.type(28, 700, false); g.fillText("9:41", 50, 48); g.type(30, 700, false); g.fillText("talhareviews.ai", 32, h - 104); g.type(24, 500, false); g.fillText("Claude just killed LinkedIn", 32, h - 64);
       for (const y of [560, 650, 740]) { g.beginPath(); g.arc(w - 48, y, 24, 0, 7); g.fillStyle = "rgba(255,255,255,.22)"; g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 3; g.stroke(); } g.fillStyle = "rgba(255,255,255,.9)"; g.beginPath(); g.roundRect(w / 2 - 74, h - 20, 148, 7, 4); g.fill();
     }); scrM.needsUpdate = true; });
-    ao(0, 0, 0.66, 0.62, 0.005, phone); mark(phone, "reels");
+    ao(0, 0, 0.72, 1.12, 0.004, phone); mark(phone, "reels");
   }
   // rugged drives with a cable, a control pad with lit keys, notebook and pen, earbuds
   { const g = group(scene, 1.72, 0, -0.62, 0.2); [["#2c2925", 0], ["#6d6557", 0.1]].forEach(([c, y], k) => { block(g, 0.5, 0.088, 0.34, mat(c, 0.5, 0.35), k * 0.02, y + 0.046, -k * 0.015, 0.022); block(g, 0.52, 0.03, 0.36, mat("#8a6f3c", 0.75), k * 0.02, y + 0.046, -k * 0.015, 0.014); }); add(g, new T.SphereGeometry(0.007, 8, 6), new T.MeshBasicMaterial({ color: "#ffe2ae", toneMapped: false }), 0.2, 0.155, 0.168, false); add(g, new T.TubeGeometry(new T.CatmullRomCurve3([V(-0.23, 0.15, -0.05), V(-0.42, 0.1, -0.02), V(-0.5, 0.014, 0.16), V(-0.3, 0.014, 0.34), V(-0.62, 0.014, 0.28), V(-0.9, 0.014, -0.1)]), 60, 0.011, 8), mat("#a99970", 0.9)); ao(0, 0, 0.8, 0.62, 0.005, g); }
@@ -751,7 +752,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
     for (const p of packs) {
       const mine = p === pack; p.k = damp(p.k, mine ? 1 : 0, 3.6, dt); p.open = damp(p.open, mine && lidGo ? 1 : 0, 5, dt); p.up = damp(p.up, stage === "plans" && hover === `pack:${p.id}` ? 0.06 : 0, 7, dt);
       const k = ease(Math.min(1, p.k)); p.root.visible = pullP > 0.02 || p.k > 0.01;
-      A.set(p.x, -0.95 + PD / 2 + p.up, 1.5 + pullP); B.copy(SHOW).add(C.set(0, fan && mine ? (s ? -2.05 : -1.95) : -0.76, -0.2)); p.drop = p.drop ? p.drop.lerp(B, calm ? 1 : 1 - Math.exp(-4 * dt)) : B.clone();
+      A.set(p.x, -0.95 + PD / 2 + p.up, 1.34 + pullP); B.copy(SHOW).add(C.set(0, fan && mine ? (s ? -2.05 : -1.95) : -0.76, -0.2)); p.drop = p.drop ? p.drop.lerp(B, calm ? 1 : 1 - Math.exp(-4 * dt)) : B.clone();
       p.root.position.lerpVectors(A, p.drop, k); p.root.position.y += Math.sin(k * Math.PI) * 0.7; p.root.quaternion.slerpQuaternions(flat, up, k);
       { const o = ease(Math.min(1, p.open)); p.lid.position.set(o * 0.66, NECK + Math.sin(o * Math.PI) * 0.5 - o * 0.42, o * 0.22); p.lid.rotation.set(o * 0.4, 0, -o * 1.5); } p.root.updateMatrixWorld();
       p.cards.forEach((c, i) => {
@@ -778,7 +779,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
     A.set((Math.abs(at.x) > 1 ? 0.1 : at.x) * 5 * Math.min(1.6, aspect), 1.4 + (Math.abs(at.y) > 1 ? 0 : at.y) * 2.6, 6); pal.update(dt, t, A);
     { const say2 = home && !opening ? pal.talk : ""; if (say2 !== nudged) { nudged = say2; if (say2) nudge.textContent = say2; nudge.classList.toggle("on", !!say2); keys.querySelector('[data-act="plans"]')?.classList.toggle("glow", pal.carrying === "plans"); keys.querySelector('[data-act="diaries"]')?.classList.toggle("glow", pal.carrying === "diaries"); }
       if (nudged) { cam.updateMatrixWorld(); pal.head(B).project(cam); const w = box.clientWidth, h = box.clientHeight, half = nudge.offsetWidth / 2 + 8; nudge.style.transform = `translate(${Math.min(w - half, Math.max(half, (B.x + 1) / 2 * w)).toFixed(1)}px, ${Math.max(136, (1 - B.y) / 2 * h).toFixed(1)}px)`; } }
-    if (!calm) { buzz *= Math.exp(-2.2 * dt); phone.rotation.z = Math.sin(t * 46) * 0.03 * buzz; typed *= Math.exp(-1.1 * dt); kb.position.y = 0.03 + Math.abs(Math.sin(t * 24)) * 0.006 * typed; }
+    if (!calm) { buzz *= Math.exp(-2.2 * dt); phone.rotation.y = -0.2 + Math.sin(t * 46) * 0.035 * buzz; typed *= Math.exp(-1.1 * dt); kb.position.y = 0.03 + Math.abs(Math.sin(t * 24)) * 0.006 * typed; }
     // the living bits
     if (!calm) {
       moving.forEach((m) => { m.uniforms.t.value = t; });
