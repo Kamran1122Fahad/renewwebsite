@@ -24,6 +24,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
   let slower = 1, ratio = sharp();
   gl.setPixelRatio(ratio);
   canvas.addEventListener("webglcontextlost", () => { box.classList.remove("ready"); box.classList.add("plain"); });
+  gl.debug.checkShaderErrors = false; // asking for the log after every shader makes the browser wait
   gl.shadowMap.enabled = true; gl.shadowMap.type = lite ? T.PCFShadowMap : T.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false;
   gl.transmissionResolutionScale = lite ? 0.45 : 0.7;
   gl.toneMapping = T.ACESFilmicToneMapping; gl.toneMappingExposure = 1.25;
@@ -341,7 +342,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
   const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const model = async (name, x, y, z, height, ry = 0) => {
     try {
-      const file = await (await fetch(`assets/room/${name}.glb`)).arrayBuffer(); await ended; const { scene: o } = await gltf.parseAsync(file, ""); await shrink(o);
+      const file = await (await fetch(`assets/room/${name}.glb`)).arrayBuffer(); await ended; const { scene: o } = await gltf.parseAsync(file, ""); await shrink(o); if (lite) await gl.compileAsync(o, cam, scene);
       const b = new T.Box3().setFromObject(o), k = height / (b.max.y - b.min.y); o.scale.setScalar(k); o.position.set(x, y - b.min.y * k, z); o.rotation.y = ry;
       o.traverse((m) => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; m.raycast = () => {}; if (m.material.map) m.material.map.anisotropy = 8; } }); scene.add(o); busy = performance.now(); return o;
     } catch (e) { console.warn("Room model skipped:", name, e); }
@@ -351,7 +352,7 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
   // laptop, keyboard and cars replace the simple ones the moment they arrive
   const swap = async (name, fit) => {
     try {
-      const file = await (await fetch(`assets/room/${name}.glb`)).arrayBuffer(); await ended; const { scene: o } = await gltf.parseAsync(file, ""); await shrink(o);
+      const file = await (await fetch(`assets/room/${name}.glb`)).arrayBuffer(); await ended; const { scene: o } = await gltf.parseAsync(file, ""); await shrink(o); if (lite) await gl.compileAsync(o, cam, scene);
       o.traverse((m) => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; m.raycast = () => {}; if (m.material.map) m.material.map.anisotropy = 8; } });
       fit(o); busy = performance.now();
     } catch (e) { console.warn("Room model skipped:", name, e); }
@@ -872,7 +873,6 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
     const next = () => { if (!jobs.length) return; if (stage === "home" && shown) try { jobs.shift()(); } catch (e) { console.warn("Early load skipped:", e); jobs.length = 0; } setTimeout(() => (window.requestIdleCallback || setTimeout)(next, { timeout: 400 }), 60); };
     next();
   };
-  await soon(gl.compileAsync(scene, cam));
   let last = 0, id = 0, warm = 0, was = 0, pace = 16, calmed = 0;
   // phones draw 30 times a second, and nothing is drawn while the page is scrolling or once the reels cover the room
   let rolling = 0, covered = false; if (lite) pal.thin(0.5);
@@ -933,6 +933,15 @@ export async function startStudio({ plans, films, reels, diaries, reviews, own, 
       if (ease1 === 1) { slower = 0.84; size(); } if (ease1 === 2) { if (shine) shine.visible = false; pal.thin(lite ? 0.3 : 0.62); } if (ease1 === 3) { slower = 0.68; size(); motes.visible = false; } if (ease1 === 4) { slower = 0.56; size(); pal.thin(lite ? 0.2 : 0.4); } } }
     was = now;
   };
+  if (!lite) await soon(gl.compileAsync(scene, cam));
+  else {
+    // a phone gets all the time it needs: the welcome text is up and the page scrolls meanwhile
+    await Promise.race([gl.compileAsync(scene, cam), new Promise((r) => setTimeout(r, 12000))]);
+    const all = [], one = new Map(); scene.traverse((o) => { if ((o.isMesh || o.isPoints) && o !== plate) { all.push([o, o.visible, o.frustumCulled]); const m = [o.material].flat()[0]; if (o.layers.test(cam.layers) && !one.has(m)) one.set(m, o); } });
+    const first = [...one.values()]; gl.setScissorTest(true); gl.setScissor(0, 0, 1, 1); all.forEach(([o]) => { o.visible = false; });
+    for (let k = 0; k < first.length && !calm; k += 4) { const some = first.slice(k, k + 4); some.forEach((o) => { o.visible = true; o.frustumCulled = false; }); gl.render(scene, cam); some.forEach((o) => { o.visible = false; }); await breathe(); }
+    all.forEach(([o, v, f]) => { o.visible = v; o.frustumCulled = f; }); gl.setScissorTest(false);
+  }
   new IntersectionObserver(([e]) => {
     shown = e.isIntersecting; cancelAnimationFrame(id);
     if (shown) { last = performance.now(); busy = last; id = requestAnimationFrame(tick); if (!calm) video?.play().catch(() => {}); } else video?.pause();
