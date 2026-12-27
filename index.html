@@ -1,354 +1,150 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#123E67" />
-    <meta name="referrer" content="strict-origin-when-cross-origin" />
-    <meta name="description" content="Kamran — video editor and motion designer for creators and brands." />
-    <title>Kamran — Video Editor & Motion Designer</title>
-    <link rel="icon" type="image/svg+xml" href="assets/logo/k-neo.svg?v=2" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<head>
+<meta charset="utf-8">
+<title>Kamran Visuals</title>
+<meta name="claude:search" content="Portfolio website of video editor and motion designer Kamran. Offers bulk video editing and a managed AI avatar content system for AI and automation channels. Opens in a 3D editing studio with two screens, client diaries, plan packs and review notes, then client work, YouTube videos, thumbnails, monthly packages and an enquiry form in cream and dark grey.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Bulk video editing with AI for AI and automation channels. Topics, scripts, AI avatar, editing and delivery, managed every month by Kamran.">
+<meta name="theme-color" content="#EFE7D3">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/svg+xml" href="assets/logo/k-ink.svg">
+<link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script type="importmap">{"imports":{"three":"./assets/vendor/three.module.min.js"}}</script>
+</head>
+<body id="top">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lens" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".006 .014" numOctaves="2" seed="4" result="n"/><feGaussianBlur in="n" stdDeviation="3" result="s"/><feDisplacementMap in="SourceGraphic" in2="s" scale="46" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<script>if(navigator.userAgentData?.brands?.some(b=>b.brand==="Chromium"))document.documentElement.classList.add("lens")</script>
+<header><div class="in">
+  <a href="#top" aria-label="Kamran, back to top"><img src="assets/logo/k-ink.svg" alt=""></a>
+  <nav aria-label="Main"><a href="#ai">Case study</a><a href="#work">Work</a><a href="#system">System</a><a href="#pricing">Pricing</a></nav>
+  <a class="btn" href="#contact">Start a project</a>
+</div></header>
+
+<main>
+<div class="opening" id="lead">
+<section class="studio" id="studio" aria-label="Kamran’s editing studio">
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="tube" id="tube" hidden></div>
+  <div class="intro">
+    <h1>Your AI channel’s videos, made in bulk</h1>
+    <p class="lead">I run the whole content system for AI and automation channels: topics, scripts, AI avatar, editing and delivery, every month.</p>
+    <a class="btn hot" href="#contact">Get a content plan</a>
+  </div>
+  <div class="hud">
+    <h2 id="say" aria-live="polite"></h2>
+    <div class="sides" id="sides" hidden><button type="button" id="left" aria-label="Previous video"></button><button type="button" id="right" aria-label="Next video"></button></div>
+    <div class="does"><p id="tell" aria-live="polite"></p><label class="vol" id="vol" hidden>Volume <input type="range" id="volume" min="0" max="100" value="70"><b>70%</b></label><div class="keys" id="keys"></div><button type="button" class="back" id="back" hidden></button></div>
+  </div>
+</section>
+<div class="seam" aria-hidden="true"></div>
+</div>
+
+<section class="band navy" id="ai"><div class="in">
+  <div class="ai">
+    <div>
+      <h2>Case study: Talha&nbsp;Reviews&nbsp;AI</h2>
+      <p class="lead">Research, writing, AI avatar and edit. All me.</p>
+      <a class="btn light" href="https://www.instagram.com/talhareviews.ai/" target="_blank" rel="noopener">See the account</a>
+    </div>
+    <dl class="nums">
+      <div><dt>Total reel views</dt><dd class="big count" data-n="13.8M">13.8M</dd></div>
+      <div><dt>Views on the top reel</dt><dd class="big count" data-n="1.5M">1.5M</dd></div>
+      <div><dt>Followers</dt><dd class="big count" data-n="60K">60K</dd></div>
+    </dl>
+  </div>
+
+  <div class="part">
+    <h3>69 reels since July</h3>
+    <p class="read" id="read" aria-live="off">Bright bars passed 500K views.</p>
+    <div class="chart" id="chart"></div>
+    <div class="axis" id="axis" aria-hidden="true"></div>
+  </div>
+
+  <div class="part">
+    <h3>Hooks that worked</h3>
+    <div class="hooks" id="hooks"></div>
+  </div>
+</div></section>
+
+<div class="strip" id="strip">
+<div class="wall" id="wall" aria-label="Talha Reviews AI reels"></div>
+<p class="wallnote"><span>Latest from @talhareviews.ai</span></p>
+</div>
+
+<section class="band" id="work"><div class="in" id="clients">
+  <h2>More reels</h2>
+</div></section>
+
+<section class="band navy" id="system"><div class="in">
+  <h2>From topic to finished reel</h2>
+  <div class="track" id="track"><span class="head" id="head" aria-hidden="true"></span><ol class="steps" id="steps">
+    <li><h3>Topics</h3><p>Fresh and fact-checked</p></li>
+    <li><h3>Scripts</h3><p>You approve every one</p></li>
+    <li><h3>AI avatar and voice</h3><p>No filming needed</p></li>
+    <li><h3>Editing and motion</h3><p>Finished by hand</p></li>
+    <li><h3>Delivery</h3><p>Ready to post</p></li>
+    <li><h3>Already filming yourself?</h3><p>Send the footage, I’ll edit and clip it.</p></li>
     
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=7" />
-    <link rel="stylesheet" href="theme.css?v=1" />
-  </head>
-  <body>
-    <div class="cursor-glow" aria-hidden="true"></div>
+  </ol></div>
+  <ul class="tools" aria-label="Tools"><li>After Effects</li><li>Premiere Pro</li><li>DaVinci Resolve</li><li>HeyGen</li><li>ElevenLabs</li><li>Higgsfield</li></ul>
+</div></section>
 
-    <svg class="glass-defs" width="0" height="0" aria-hidden="true" focusable="false">
-      <filter id="liquidGlass" x="-10%" y="-40%" width="120%" height="180%" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency="0.008 0.02" numOctaves="2" seed="7" result="noise" />
-        <feGaussianBlur in="noise" stdDeviation="2.5" result="soft" />
-        <feDisplacementMap in="SourceGraphic" in2="soft" scale="38" xChannelSelector="R" yChannelSelector="G" />
-      </filter>
-    </svg>
-    <header class="site-header" aria-label="Primary navigation">
-      <a class="wordmark" href="#top" aria-label="Kamran home"><img src="assets/logo/k-neo.svg?v=2" alt="Kamran K logo" /></a>
-      <nav>
-        <a href="#about">About</a>
-        <a href="#work">Work</a>
-        <a href="#process">Process</a>
-        <a href="#pricing">Pricing</a>
-      </nav>
-      <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">Menu</button>
-      <button class="header-cta open-booking" type="button">Start a project <span>↗</span></button>
-    </header>
+<section class="band" id="youtube"><div class="in">
+  <h2>YouTube, up to 1.7M views</h2>
+  <div class="films">
+    <div><a class="screen" id="screen" target="_blank" rel="noopener"><img alt=""><b>Play video</b></a><p class="now"><span id="ftitle"></span><span id="fviews"></span></p></div>
+    <div class="list" id="list" tabindex="0" aria-label="YouTube videos"></div>
+  </div>
+</div></section>
 
-    <main id="top">
-      <section class="showcase" id="work" aria-labelledby="hero-title">
-        <div class="showcase-head">
-          <p class="eyebrow">Kamran / Video editor and motion designer</p>
-          <h1 id="hero-title"><span class="intro-script">I turn footage into</span> <span class="intro-word">STORIES</span></h1>
-        </div>
-        <div class="coverflow" id="coverflow" role="group" aria-roledescription="carousel" aria-label="Long form YouTube projects. Drag, swipe or use the arrow keys." tabindex="0">
-          <article class="cf-card" data-client="Talha Reviews · 1.7M views" data-title="Best 3 Ways Students Can Make Money Online in 2026">
-            <button class="youtube-cover" type="button" data-video="AhFdygt6jhg" aria-label="Play Talha Reviews: Best 3 Ways Students Can Make Money Online in 2026"><img src="assets/clients/talha-reviews/youtube/AhFdygt6jhg.jpg" alt="Talha Reviews YouTube thumbnail: Best 3 Ways Students Can Make Money Online in 2026" decoding="async" draggable="false" fetchpriority="high" /><span class="play-icon">▶</span></button>
-          </article>
-          <article class="cf-card" data-client="Talha Reviews · 388K views" data-title="The Laziest Way to Make Money Online with AI in 2026">
-            <button class="youtube-cover" type="button" data-video="ui1ctt9dM-U" aria-label="Play Talha Reviews: The Laziest Way to Make Money Online with AI in 2026"><img src="assets/clients/talha-reviews/youtube/ui1ctt9dM-U.jpg" alt="Talha Reviews YouTube thumbnail: The Laziest Way to Make Money Online with AI in 2026" decoding="async" draggable="false" fetchpriority="high" /><span class="play-icon">▶</span></button>
-          </article>
-          <article class="cf-card" data-client="Talha Reviews · 346K views" data-title="Top 3 Money Printing Skills in 2026">
-            <button class="youtube-cover" type="button" data-video="VU0WNlfKuJA" aria-label="Play Talha Reviews: Top 3 Money Printing Skills in 2026"><img src="assets/clients/talha-reviews/youtube/VU0WNlfKuJA.jpg" alt="Talha Reviews YouTube thumbnail: Top 3 Money Printing Skills in 2026" decoding="async" draggable="false" fetchpriority="high" /><span class="play-icon">▶</span></button>
-          </article>
-          <article class="cf-card" data-client="Talha Reviews · 277K views" data-title="The Easiest Way to Make Money Online in 2026">
-            <button class="youtube-cover" type="button" data-video="YNFysGP5gAM" aria-label="Play Talha Reviews: The Easiest Way to Make Money Online in 2026"><img src="assets/clients/talha-reviews/youtube/YNFysGP5gAM.jpg" alt="Talha Reviews YouTube thumbnail: The Easiest Way to Make Money Online in 2026" decoding="async" draggable="false" loading="lazy" /><span class="play-icon">▶</span></button>
-          </article>
-          <article class="cf-card" data-client="Talha Reviews · 255K views" data-title="How to Make Money with Pinterest in 2026">
-            <button class="youtube-cover" type="button" data-video="SmW3Xp2qdQY" aria-label="Play Talha Reviews: How to Make Money with Pinterest in 2026"><img src="assets/clients/talha-reviews/youtube/SmW3Xp2qdQY.jpg" alt="Talha Reviews YouTube thumbnail: How to Make Money with Pinterest in 2026" decoding="async" draggable="false" loading="lazy" /><span class="play-icon">▶</span></button>
-          </article>
-          <article class="cf-card" data-client="Talha Reviews · 224K views" data-title="5 Best Ways for Students to Make Money Online in 2026">
-            <button class="youtube-cover" type="button" data-video="OuJGN5ZfxCQ" aria-label="Play Talha Reviews: 5 Best Ways for Students to Make Money Online in 2026"><img src="assets/clients/talha-reviews/youtube/OuJGN5ZfxCQ.jpg" alt="Talha Reviews YouTube thumbnail: 5 Best Ways for Students to Make Money Online in 2026" decoding="async" draggable="false" loading="lazy" /><span class="play-icon">▶</span></button>
-          </article>
-          <article class="cf-card" data-client="Talha Reviews · 218K views" data-title="How To Start E-commerce In 2026">
-            <button class="youtube-cover" type="button" data-video="3YRE_yZ1-1o" aria-label="Play Talha Reviews: How To Start E-commerce In 2026"><img src="assets/clients/talha-reviews/youtube/3YRE_yZ1-1o.jpg" alt="Talha Reviews YouTube thumbnail: How To Start E-commerce In 2026" decoding="async" draggable="false" loading="lazy" /><span class="play-icon">▶</span></button>
-          </article>
-          <article class="cf-card" data-client="Talha Reviews · 161K views" data-title="How to Make a Shopify Store with AI (Claude)">
-            <button class="youtube-cover" type="button" data-video="3sl4dondbb8" aria-label="Play Talha Reviews: How to Make a Shopify Store with AI (Claude)"><img src="assets/clients/talha-reviews/youtube/3sl4dondbb8.jpg" alt="Talha Reviews YouTube thumbnail: How to Make a Shopify Store with AI (Claude)" decoding="async" draggable="false" loading="lazy" /><span class="play-icon">▶</span></button>
-          </article>
-          <article class="cf-card" data-client="Talha Reviews · 111K views" data-title="How to Make Money With AI in Pakistan">
-            <button class="youtube-cover" type="button" data-video="TmaYdCiQ9no" aria-label="Play Talha Reviews: How to Make Money With AI in Pakistan"><img src="assets/clients/talha-reviews/youtube/TmaYdCiQ9no.jpg" alt="Talha Reviews YouTube thumbnail: How to Make Money With AI in Pakistan" decoding="async" draggable="false" loading="lazy" /><span class="play-icon">▶</span></button>
-          </article>
-          <article class="cf-card" data-client="Talha Reviews · 82K views" data-title="How I Made $30,000 in 30 Days With Claude AI &amp; Shopify">
-            <button class="youtube-cover" type="button" data-video="40LPTj4OIJw" aria-label="Play Talha Reviews: How I Made $30,000 in 30 Days With Claude AI &amp; Shopify"><img src="assets/clients/talha-reviews/youtube/40LPTj4OIJw.jpg" alt="Talha Reviews YouTube thumbnail: How I Made $30,000 in 30 Days With Claude AI &amp; Shopify" decoding="async" draggable="false" loading="lazy" /><span class="play-icon">▶</span></button>
-          </article>
-          <article class="cf-card" data-client="Talha Reviews · 76K views" data-title="Best Way to Make Money Online for Students in 2026">
-            <button class="youtube-cover" type="button" data-video="Vbg_FwDx36s" aria-label="Play Talha Reviews: Best Way to Make Money Online for Students in 2026"><img src="assets/clients/talha-reviews/youtube/Vbg_FwDx36s.jpg" alt="Talha Reviews YouTube thumbnail: Best Way to Make Money Online for Students in 2026" decoding="async" draggable="false" loading="lazy" /><span class="play-icon">▶</span></button>
-          </article>
-          <article class="cf-card" data-client="Talha Reviews · 68K views" data-title="Meet My JARVIS: AI Does Everything for Me">
-            <button class="youtube-cover" type="button" data-video="uKtF42-I2d8" aria-label="Play Talha Reviews: Meet My JARVIS: AI Does Everything for Me"><img src="assets/clients/talha-reviews/youtube/uKtF42-I2d8.jpg" alt="Talha Reviews YouTube thumbnail: Meet My JARVIS: AI Does Everything for Me" decoding="async" draggable="false" loading="lazy" /><span class="play-icon">▶</span></button>
-          </article>
-          <article class="cf-card" data-client="Talha Reviews · 64K views" data-title="How I Made $47,000 With AI Dropshipping in 2026">
-            <button class="youtube-cover" type="button" data-video="8_tLSmCtuG8" aria-label="Play Talha Reviews: How I Made $47,000 With AI Dropshipping in 2026"><img src="assets/clients/talha-reviews/youtube/8_tLSmCtuG8.jpg" alt="Talha Reviews YouTube thumbnail: How I Made $47,000 With AI Dropshipping in 2026" decoding="async" draggable="false" loading="lazy" /><span class="play-icon">▶</span></button>
-          </article>
-          <article class="cf-card" data-client="Talha Reviews · 57K views" data-title="The Laziest Way to Make Money Online in 2026">
-            <button class="youtube-cover" type="button" data-video="GsicvcKp92A" aria-label="Play Talha Reviews: The Laziest Way to Make Money Online in 2026"><img src="assets/clients/talha-reviews/youtube/GsicvcKp92A.jpg" alt="Talha Reviews YouTube thumbnail: The Laziest Way to Make Money Online in 2026" decoding="async" draggable="false" loading="lazy" /><span class="play-icon">▶</span></button>
-          </article>
-          <article class="cf-card" data-client="Talha Reviews · 49K views" data-title="This AI Agent Creates Video Ads, Product Photos &amp; Websites">
-            <button class="youtube-cover" type="button" data-video="6vcuRde8u7k" aria-label="Play Talha Reviews: This AI Agent Creates Video Ads, Product Photos &amp; Websites"><img src="assets/clients/talha-reviews/youtube/6vcuRde8u7k.jpg" alt="Talha Reviews YouTube thumbnail: This AI Agent Creates Video Ads, Product Photos &amp; Websites" decoding="async" draggable="false" loading="lazy" /><span class="play-icon">▶</span></button>
-          </article>
-          <article class="cf-card" data-client="Talha Reviews · 45K views" data-title="How to Source Products from China for Shopify in 2026">
-            <button class="youtube-cover" type="button" data-video="5HoJM_Jdrjg" aria-label="Play Talha Reviews: How to Source Products from China for Shopify in 2026"><img src="assets/clients/talha-reviews/youtube/5HoJM_Jdrjg.jpg" alt="Talha Reviews YouTube thumbnail: How to Source Products from China for Shopify in 2026" decoding="async" draggable="false" loading="lazy" /><span class="play-icon">▶</span></button>
-          </article>
-          <article class="cf-card" data-client="Talha Reviews · 24K views" data-title="10 Claude AI Hacks That Will Save Time &amp; Make You Money">
-            <button class="youtube-cover" type="button" data-video="aUCTJZal8mU" aria-label="Play Talha Reviews: 10 Claude AI Hacks That Will Save Time &amp; Make You Money"><img src="assets/clients/talha-reviews/youtube/aUCTJZal8mU.jpg" alt="Talha Reviews YouTube thumbnail: 10 Claude AI Hacks That Will Save Time &amp; Make You Money" decoding="async" draggable="false" loading="lazy" /><span class="play-icon">▶</span></button>
-          </article>
-          <article class="cf-card" data-client="Talha Reviews · 20K views" data-title="Rizon Dollar Card Pakistan Review">
-            <button class="youtube-cover" type="button" data-video="ukeQiAJO_Tg" aria-label="Play Talha Reviews: Rizon Dollar Card Pakistan Review"><img src="assets/clients/talha-reviews/youtube/ukeQiAJO_Tg.jpg" alt="Talha Reviews YouTube thumbnail: Rizon Dollar Card Pakistan Review" decoding="async" draggable="false" loading="lazy" /><span class="play-icon">▶</span></button>
-          </article>
-        </div>
-        <div class="cf-controls">
-          <button type="button" id="cfPrev" aria-label="Previous video">←</button>
-          <p class="cf-now" id="cfCaption" aria-live="polite"><span>Talha Reviews · 1.7M views</span><strong>Best 3 Ways Students Can Make Money Online in 2026</strong></p>
-          <button type="button" id="cfNext" aria-label="Next video">→</button>
-        </div>
-      </section>
+<section class="thumbs deep" id="thumbs">
+  <div class="pad"><div class="in"><h2>Thumbnails</h2></div></div>
+  <div class="mosaic" id="mosaic"></div>
+</section>
 
-      <section class="showcase reels-flow" id="reels" aria-labelledby="reels-title">
-        <div class="showcase-head">
-          <p class="eyebrow">01 / Short form</p>
-          <h2 id="reels-title"><span class="intro-script">Selected</span> <span class="intro-word">REELS</span></h2>
-        </div>
-        <div class="coverflow coverflow-reels" id="reelflow" role="group" aria-roledescription="carousel" aria-label="Short form reels. Drag, swipe or use the arrow keys." tabindex="0">
-          <article class="cf-card cf-reel" data-client="Talha Reviews" data-title="3 Secret Gmail Settings / animated captions">
-            <button class="reel-cover" type="button" data-src="assets/clients/talha-reviews/reels/reel-03.mp4" data-poster="assets/posters/talha-reviews-reel-03.jpg" aria-label="Play Talha Reviews reel: Review-led / animated captions"><img src="assets/posters/talha-reviews-reel-03.jpg" alt="Talha Reviews reel: Review-led / animated captions" decoding="async" draggable="false" loading="lazy" /><span class="play-icon">▶</span></button>
-          </article>
-          <article class="cf-card cf-reel" data-client="Fahad Films" data-title="Commercial storytelling / retention edit">
-            <button class="reel-cover" type="button" data-src="assets/clients/fahad-films/reels/reel-01.mp4" data-poster="assets/posters/fahad-films-reel-01.jpg" aria-label="Play Fahad Films reel: Commercial storytelling / retention edit"><img src="assets/posters/fahad-films-reel-01.jpg" alt="Fahad Films reel: Commercial storytelling / retention edit" decoding="async" draggable="false" loading="lazy" /><span class="play-icon">▶</span></button>
-          </article>
-          <article class="cf-card cf-reel" data-client="Rehan Scales" data-title="Founder content / retention edit">
-            <button class="reel-cover" type="button" data-src="assets/clients/rehan-scales/reels/reel-01.mp4" data-poster="assets/posters/rehan-scales-reel-01.jpg" aria-label="Play Rehan Scales reel: Founder content / retention edit"><img src="assets/posters/rehan-scales-reel-01.jpg" alt="Rehan Scales reel: Founder content / retention edit" decoding="async" draggable="false" loading="lazy" /><span class="play-icon">▶</span></button>
-          </article>
-          <article class="cf-card cf-reel" data-client="Mr Falex" data-title="Documentary / cinematic short form">
-            <button class="reel-cover" type="button" data-src="assets/clients/mr-falex/reels/reel-01.mp4" data-poster="assets/posters/mr-falex-reel-01.jpg" aria-label="Play Mr Falex reel: Documentary / cinematic short form"><img src="assets/posters/mr-falex-reel-01.jpg" alt="Mr Falex reel: Documentary / cinematic short form" decoding="async" draggable="false" loading="lazy" /><span class="play-icon">▶</span></button>
-          </article>
-          <article class="cf-card cf-reel" data-client="Mr Falex" data-title="Character-led / cinematic short form">
-            <button class="reel-cover" type="button" data-src="assets/clients/mr-falex/reels/reel-02.mp4" data-poster="assets/posters/mr-falex-reel-02.jpg" aria-label="Play Mr Falex reel: Character-led / cinematic short form"><img src="assets/posters/mr-falex-reel-02.jpg" alt="Mr Falex reel: Character-led / cinematic short form" decoding="async" draggable="false" loading="lazy" /><span class="play-icon">▶</span></button>
-          </article>
-          <article class="cf-card cf-reel" data-client="Talha Reviews" data-title="Talking head / motion typography">
-            <button class="reel-cover" type="button" data-src="assets/clients/talha-reviews/reels/reel-01.mp4" data-poster="assets/posters/talha-reviews-reel-01.jpg" aria-label="Play Talha Reviews reel: Talking head / motion typography"><img src="assets/posters/talha-reviews-reel-01.jpg" alt="Talha Reviews reel: Talking head / motion typography" decoding="async" draggable="false" loading="lazy" /><span class="play-icon">▶</span></button>
-          </article>
-          <article class="cf-card cf-reel" data-client="Talha Reviews" data-title="Creator-led / visual pacing">
-            <button class="reel-cover" type="button" data-src="assets/clients/talha-reviews/reels/reel-02.mp4" data-poster="assets/posters/talha-reviews-reel-02.jpg" aria-label="Play Talha Reviews reel: Creator-led / visual pacing"><img src="assets/posters/talha-reviews-reel-02.jpg" alt="Talha Reviews reel: Creator-led / visual pacing" decoding="async" draggable="false" loading="lazy" /><span class="play-icon">▶</span></button>
-          </article>
-          <article class="cf-card cf-reel" data-client="Rehan Scales" data-title="Founder-led / platform-native">
-            <button class="reel-cover" type="button" data-src="assets/clients/rehan-scales/reels/reel-02.mp4" data-poster="assets/posters/rehan-scales-reel-02.jpg" aria-label="Play Rehan Scales reel: Founder-led / platform-native"><img src="assets/posters/rehan-scales-reel-02.jpg" alt="Rehan Scales reel: Founder-led / platform-native" decoding="async" draggable="false" loading="lazy" /><span class="play-icon">▶</span></button>
-          </article>
-          <article class="cf-card cf-reel" data-client="Rehan Scales" data-title="Business insight / caption system">
-            <button class="reel-cover" type="button" data-src="assets/clients/rehan-scales/reels/reel-03.mp4" data-poster="assets/posters/rehan-scales-reel-03.jpg" aria-label="Play Rehan Scales reel: Business insight / caption system"><img src="assets/posters/rehan-scales-reel-03.jpg" alt="Rehan Scales reel: Business insight / caption system" decoding="async" draggable="false" loading="lazy" /><span class="play-icon">▶</span></button>
-          </article>
-          <article class="cf-card cf-reel" data-client="Fahad Films" data-title="Story-led vertical production">
-            <button class="reel-cover" type="button" data-src="assets/clients/fahad-films/reels/reel-02.mp4" data-poster="assets/posters/fahad-films-reel-02.jpg" aria-label="Play Fahad Films reel: Story-led vertical production"><img src="assets/posters/fahad-films-reel-02.jpg" alt="Fahad Films reel: Story-led vertical production" decoding="async" draggable="false" loading="lazy" /><span class="play-icon">▶</span></button>
-          </article>
-        </div>
-        <div class="cf-controls">
-          <button type="button" id="rfPrev" aria-label="Previous reel">←</button>
-          <p class="cf-now" id="rfCaption" aria-live="polite"><span>Talha Reviews</span><strong>3 Secret Gmail Settings / animated captions</strong></p>
-          <button type="button" id="rfNext" aria-label="Next reel">→</button>
-        </div>
-      </section>
+<section id="pricing">
+<div class="band"><div class="in">
+  <div class="listhead"><div><h2>Plans</h2><button type="button" class="text" id="todrawer">Open the drawer</button></div>
+  <div class="tabs" role="tablist" aria-label="Plan type">
+    <button type="button" role="tab" id="t-sys" aria-controls="p-sys" aria-selected="true"><b>I make everything</b><span>Writing, AI avatar and editing</span></button>
+    <button type="button" role="tab" id="t-edit" aria-controls="p-edit" aria-selected="false" tabindex="-1"><b>You film, I edit</b><span>Editing, motion and clipping</span></button>
+  </div></div>
+  <div class="plans" id="p-sys" role="tabpanel" aria-labelledby="t-sys"></div>
+  <div class="plans" id="p-edit" role="tabpanel" aria-labelledby="t-edit" hidden></div>
+  <div class="full"><div><h3>Only need the writing?</h3><p>Topics, hooks and full scripts.</p></div><a class="btn" href="#contact" data-plan="Script writing only">Get a quote</a></div>
+</div></div></section>
 
-      <section class="ai-account" id="talha-ai" aria-labelledby="ai-title">
-        <div class="ai-head">
-          <div>
-            <p class="eyebrow">🤖 Featured project / Talha Reviews AI</p>
-            <h2 id="ai-title">I run the <em>AI side</em> of Talha Reviews.</h2>
-          </div>
-          <div class="ai-story">
-            <p>Besides editing for Talha Reviews, I manage <a href="https://www.instagram.com/talhareviews.ai/" target="_blank" rel="noreferrer">@talhareviews.ai</a>, a separate Instagram account for AI tools, automation and tech news.</p>
-            <p>I spot the topic, write the script and finish the edit, so every reel lands fast, clear and accurate.</p>
-            <ul class="ai-stats" aria-label="Account figures">
-              <li><strong data-count="11" data-suffix="M+">11M+</strong><span>Total reel views</span></li>
-              <li><strong data-count="47" data-suffix="K">47K</strong><span>Followers</span></li>
-              <li><strong data-count="1.1" data-decimals="1" data-suffix="M">1.1M</strong><span>Top reel views</span></li>
-              <li><strong data-count="4">4</strong><span>Reels with 600K+ views</span></li>
-            </ul>
-          </div>
-        </div>
-        <div class="ai-reels" tabindex="0" aria-label="Selected Talha Reviews AI reels">
-          <article class="ai-reel">
-            <div class="ai-reel-frame"><a class="ai-cover" href="https://www.instagram.com/reel/DfmtfqptEQZ/" target="_blank" rel="noreferrer" data-reel="DfmtfqptEQZ" aria-label="Play Talha Reviews AI reel: Adobe MAX 2026: ek click mein editing"><img src="assets/thumbnails/ai-DfmtfqptEQZ.jpg" alt="Talha Reviews AI reel: Adobe MAX 2026: ek click mein editing" loading="lazy" decoding="async" /><span class="play-icon">▶</span></a></div>
-            <div class="ai-reel-meta"><strong>Adobe MAX 2026: ek click mein editing</strong><span>👀 34.6K views · <a href="https://www.instagram.com/reel/DfmtfqptEQZ/" target="_blank" rel="noreferrer">Open on Instagram ↗</a></span></div>
-          </article>
-          <article class="ai-reel">
-            <div class="ai-reel-frame"><a class="ai-cover" href="https://www.instagram.com/reel/DfmE1uoN4Fz/" target="_blank" rel="noreferrer" data-reel="DfmE1uoN4Fz" aria-label="Play Talha Reviews AI reel: iPhone users ke liye zaroori warning"><img src="assets/thumbnails/ai-DfmE1uoN4Fz.jpg" alt="Talha Reviews AI reel: iPhone users ke liye zaroori warning" loading="lazy" decoding="async" /><span class="play-icon">▶</span></a></div>
-            <div class="ai-reel-meta"><strong>iPhone users ke liye zaroori warning</strong><span>👀 40.9K views · <a href="https://www.instagram.com/reel/DfmE1uoN4Fz/" target="_blank" rel="noreferrer">Open on Instagram ↗</a></span></div>
-          </article>
-          <article class="ai-reel">
-            <div class="ai-reel-frame"><a class="ai-cover" href="https://www.instagram.com/reel/De1d0SDtP6Q/" target="_blank" rel="noreferrer" data-reel="De1d0SDtP6Q" aria-label="Play Talha Reviews AI reel: Claude Duet: AI that works while you sleep"><img src="assets/thumbnails/ai-De1d0SDtP6Q.jpg" alt="Talha Reviews AI reel: Claude Duet: AI that works while you sleep" loading="lazy" decoding="async" /><span class="play-icon">▶</span></a></div>
-            <div class="ai-reel-meta"><strong>Claude Duet: AI that works while you sleep</strong><span>👀 44.7K views · <a href="https://www.instagram.com/reel/De1d0SDtP6Q/" target="_blank" rel="noreferrer">Open on Instagram ↗</a></span></div>
-          </article>
-          <article class="ai-reel">
-            <div class="ai-reel-frame"><a class="ai-cover" href="https://www.instagram.com/reel/DemePPTNtQA/" target="_blank" rel="noreferrer" data-reel="DemePPTNtQA" aria-label="Play Talha Reviews AI reel: Clone any paid app for free"><img src="assets/thumbnails/ai-DemePPTNtQA.jpg" alt="Talha Reviews AI reel: Clone any paid app for free" loading="lazy" decoding="async" /><span class="play-icon">▶</span></a></div>
-            <div class="ai-reel-meta"><strong>Clone any paid app for free</strong><span>👀 53.4K views · <a href="https://www.instagram.com/reel/DemePPTNtQA/" target="_blank" rel="noreferrer">Open on Instagram ↗</a></span></div>
-          </article>
-        </div>
-      </section>
+<section class="band" id="faq"><div class="in faq">
+  <h2>Questions</h2>
+  <div>
+    <details><summary>Do I need to film?</summary><p>No. The AI avatar works from scripts you approve. Or film yourself and I’ll edit it.</p></details>
+    <details><summary>Do you edit YouTube videos too?</summary><p>Yes, Premium includes 5 a month. I design thumbnails too.</p></details>
+    <details><summary>How many revisions?</summary><p>Basic and System 10 include 1 round. Growth, System 20 and System 30 include 2. For Premium, we agree before starting.</p></details>
+  </div>
+</div></section>
 
-      <section class="orbit-hero" id="about" aria-labelledby="about-title">
-        <div class="orbit-stage" id="orbitStage" aria-hidden="true">
-          <div class="orbit orbit-1"><div class="orbit-spin"><div class="orbit-item" style="--a:28deg"><div class="orbit-inner o-avatar" title="Talha Reviews"><img src="assets/clients/talha-reviews/profile/avatar-full.jpg" alt="" /></div></div><div class="orbit-item" style="--a:208deg"><div class="orbit-inner o-avatar" title="Mr Falex"><img src="assets/clients/mr-falex/profile/avatar-full.jpg" alt="" /></div></div></div></div>
-          <div class="orbit orbit-2"><div class="orbit-spin"><div class="orbit-item" style="--a:0deg"><div class="orbit-inner o-icon" title="Editing"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg></div></div><div class="orbit-item" style="--a:45deg"><div class="orbit-inner o-avatar" title="Rehan Scales"><img src="assets/clients/rehan-scales/profile/avatar-full.jpg" alt="" /></div></div><div class="orbit-item" style="--a:90deg"><div class="orbit-inner o-chip o-accent"><span class="o-tick"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></span>Final cut approved</div></div><div class="orbit-item" style="--a:135deg"><div class="orbit-inner o-icon" title="Sound design"><svg viewBox="0 0 24 24"><path d="M2 12h2M6 8v8M10 5v14M14 9v6M18 7v10M22 12h-2"/></svg></div></div><div class="orbit-item" style="--a:180deg"><div class="orbit-inner o-avatar" title="Fahad Films"><img src="assets/clients/fahad-films/profile/avatar-full.jpg" alt="" /></div></div><div class="orbit-item" style="--a:225deg"><div class="orbit-inner o-chip"><svg viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><b>2.5M+</b> followers</div></div><div class="orbit-item" style="--a:270deg"><div class="orbit-inner o-icon" title="Motion typography"><svg viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg></div></div><div class="orbit-item" style="--a:315deg"><div class="orbit-inner o-chip"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="m10 9 5 3-5 3z"/></svg><b>1.1M</b> top reel</div></div></div></div>
-          <div class="orbit orbit-3"><div class="orbit-spin"><div class="orbit-item" style="--a:110deg"><div class="orbit-inner o-chip"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><b>100M+</b> views</div></div><div class="orbit-item" style="--a:290deg"><div class="orbit-inner o-chip"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 3.5a4 4 0 0 1 0 8M22 21c0-3-1.5-5-4-5.7"/></svg><b>4–5</b> active clients</div></div><div class="orbit-item" style="--a:20deg"><div class="orbit-inner o-icon o-lg" title="Storytelling"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 7.5h4M3 12h18M3 16.5h4M17 7.5h4M17 16.5h4"/></svg></div></div><div class="orbit-item" style="--a:80deg"><div class="orbit-inner o-avatar o-me" title="Kamran"><img src="assets/profile/kamran-bust.png" alt="" /></div></div><div class="orbit-item" style="--a:140deg"><div class="orbit-inner o-icon o-lg" title="YouTube"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="m10 9 5 3-5 3z"/></svg></div></div><div class="orbit-item" style="--a:200deg"><div class="orbit-inner o-icon o-lg" title="Motion graphics"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg></div></div><div class="orbit-item" style="--a:260deg"><div class="orbit-inner o-icon o-lg o-solid" title="Delivered"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></div></div><div class="orbit-item" style="--a:320deg"><div class="orbit-inner o-icon o-lg" title="Retention"><svg viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div></div></div></div>
-          <img class="orbit-center" src="assets/profile/kamran-bust.png" alt="" />
-        </div>
-        <div class="orbit-copy">
-          <p class="orbit-kicker">About Kamran</p>
-          <h2 id="about-title">Editing with <em>intent.</em></h2>
-          <p class="orbit-lead">Retention-led edits for creators, founders and production teams. Every hook, cut, sound cue and motion choice has a job.</p>
-          <button class="orbit-cta open-booking" type="button">Start a project <span aria-hidden="true">→</span></button>
-          <a class="orbit-link" href="#work">Watch my work <span aria-hidden="true">›</span></a>
-        </div>
-      </section>
+<section class="band navy end" id="contact"><div class="in">
+  <div>
+    <h2>Let’s talk</h2>
+    <div class="picked" id="picked" aria-live="polite" hidden></div>
+  </div>
+  <form id="form">
+      <label>Your name<input id="f-name" name="name" required autocomplete="name"></label>
+      <label>Your email<input id="f-email" name="email" type="email" required autocomplete="email"></label>
+      <label class="wide">Package<select id="f-plan" name="plan"></select></label>
+      <label class="wide">Your channel and what you need<textarea id="f-brief" name="brief" rows="4" required placeholder="Channel link, videos per month, avatar or real footage"></textarea></label>
+      <button class="btn hot wide" type="submit">Write the email</button>
+      <p class="note wide">Opens your email app, addressed to <a href="mailto:kamrannouman6@gmail.com">kamrannouman6@gmail.com</a>. Or <a href="https://instagram.com/realll_kamran" target="_blank" rel="noopener">DM me</a>.</p>
+    </form>
+</div></section>
+</main>
+<footer><div class="in"><span>© 2026 Kamran Visuals</span><a href="https://instagram.com/realll_kamran" target="_blank" rel="noopener">Instagram @realll_kamran</a><a href="#top">Back to top</a></div></footer>
 
+<dialog id="player" aria-label="Reel player"><div class="bar"><span id="ptitle"></span><button id="pclose" type="button">Close</button></div><iframe id="pig" title="Instagram player" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe><video id="pvideo" controls playsinline></video><div class="bar steps2"><button id="pprev" type="button">Previous</button><button id="pnext" type="button">Next</button></div></dialog>
 
-      <div class="ribbon" aria-hidden="true">
-        <svg class="ribbon-curve" viewBox="0 0 1440 240" preserveAspectRatio="none"><defs><path id="ribbonC" d="M-200,30 C 200,30 380,215 720,212 S 1160,26 1660,26" /></defs><use href="#ribbonC" class="ribbon-band" /><text class="ribbon-text"><textPath href="#ribbonC" startOffset="0">HOOK ✦ CUT ✦ PACING ✦ MOTION GRAPHICS ✦ SOUND DESIGN ✦ COLOR GRADE ✦ CAPTIONS ✦ RETENTION ✦ STORYTELLING ✦ HOOK ✦ CUT ✦ PACING ✦ MOTION GRAPHICS ✦ SOUND DESIGN ✦ COLOR GRADE ✦ CAPTIONS ✦ RETENTION ✦ STORYTELLING ✦ HOOK ✦ CUT ✦ PACING ✦ MOTION GRAPHICS ✦ SOUND DESIGN ✦ COLOR GRADE ✦ CAPTIONS ✦ RETENTION ✦ STORYTELLING ✦ HOOK ✦ CUT ✦ PACING ✦ MOTION GRAPHICS ✦ SOUND DESIGN ✦ COLOR GRADE ✦ CAPTIONS ✦ RETENTION ✦ STORYTELLING ✦ HOOK ✦ CUT ✦ PACING ✦ MOTION GRAPHICS ✦ SOUND DESIGN ✦ COLOR GRADE ✦ CAPTIONS ✦ RETENTION ✦ STORYTELLING ✦ HOOK ✦ CUT ✦ PACING ✦ MOTION GRAPHICS ✦ SOUND DESIGN ✦ COLOR GRADE ✦ CAPTIONS ✦ RETENTION ✦ STORYTELLING ✦ <animate attributeName="startOffset" from="0" to="-1650" dur="38s" repeatCount="indefinite" /></textPath></text></svg>
-        <div class="film"><div class="film-track"><img src="assets/clients/rehan-scales/youtube/1mzgjj4awEM.jpg" alt="" loading="lazy" decoding="async" /><img src="assets/clients/talha-reviews/youtube/5HoJM_Jdrjg.jpg" alt="" loading="lazy" decoding="async" /><img src="assets/clients/talha-reviews/youtube/OuJGN5ZfxCQ.jpg" alt="" loading="lazy" decoding="async" /><img src="assets/clients/talha-reviews/youtube/AhFdygt6jhg.jpg" alt="" loading="lazy" decoding="async" /><img src="assets/clients/talha-reviews/youtube/SmW3Xp2qdQY.jpg" alt="" loading="lazy" decoding="async" /><img src="assets/clients/talha-reviews/youtube/aUCTJZal8mU.jpg" alt="" loading="lazy" decoding="async" /><img src="assets/clients/talha-reviews/youtube/YNFysGP5gAM.jpg" alt="" loading="lazy" decoding="async" /><img src="assets/clients/talha-reviews/youtube/ukeQiAJO_Tg.jpg" alt="" loading="lazy" decoding="async" /><img src="assets/clients/talha-reviews/youtube/3sl4dondbb8.jpg" alt="" loading="lazy" decoding="async" /><img src="assets/clients/talha-reviews/youtube/GsicvcKp92A.jpg" alt="" loading="lazy" decoding="async" /><img src="assets/clients/talha-reviews/youtube/8_tLSmCtuG8.jpg" alt="" loading="lazy" decoding="async" /><img src="assets/clients/talha-reviews/youtube/uKtF42-I2d8.jpg" alt="" loading="lazy" decoding="async" /><img src="assets/clients/talha-reviews/youtube/6vcuRde8u7k.jpg" alt="" loading="lazy" decoding="async" /><img src="assets/clients/talha-reviews/youtube/Vbg_FwDx36s.jpg" alt="" loading="lazy" decoding="async" /><img src="assets/clients/rehan-scales/youtube/1mzgjj4awEM.jpg" alt="" loading="lazy" decoding="async" /><img src="assets/clients/talha-reviews/youtube/5HoJM_Jdrjg.jpg" alt="" loading="lazy" decoding="async" /><img src="assets/clients/talha-reviews/youtube/OuJGN5ZfxCQ.jpg" alt="" loading="lazy" decoding="async" /><img src="assets/clients/talha-reviews/youtube/AhFdygt6jhg.jpg" alt="" loading="lazy" decoding="async" /><img src="assets/clients/talha-reviews/youtube/SmW3Xp2qdQY.jpg" alt="" loading="lazy" decoding="async" /><img src="assets/clients/talha-reviews/youtube/aUCTJZal8mU.jpg" alt="" loading="lazy" decoding="async" /><img src="assets/clients/talha-reviews/youtube/YNFysGP5gAM.jpg" alt="" loading="lazy" decoding="async" /><img src="assets/clients/talha-reviews/youtube/ukeQiAJO_Tg.jpg" alt="" loading="lazy" decoding="async" /><img src="assets/clients/talha-reviews/youtube/3sl4dondbb8.jpg" alt="" loading="lazy" decoding="async" /><img src="assets/clients/talha-reviews/youtube/GsicvcKp92A.jpg" alt="" loading="lazy" decoding="async" /><img src="assets/clients/talha-reviews/youtube/8_tLSmCtuG8.jpg" alt="" loading="lazy" decoding="async" /><img src="assets/clients/talha-reviews/youtube/uKtF42-I2d8.jpg" alt="" loading="lazy" decoding="async" /><img src="assets/clients/talha-reviews/youtube/6vcuRde8u7k.jpg" alt="" loading="lazy" decoding="async" /><img src="assets/clients/talha-reviews/youtube/Vbg_FwDx36s.jpg" alt="" loading="lazy" decoding="async" /></div></div>
-        <svg class="ribbon-curve ribbon-over" viewBox="0 0 1440 240" preserveAspectRatio="none"><use href="#ribbonC" class="ribbon-band" /><text class="ribbon-text"><textPath href="#ribbonC" startOffset="0">HOOK ✦ CUT ✦ PACING ✦ MOTION GRAPHICS ✦ SOUND DESIGN ✦ COLOR GRADE ✦ CAPTIONS ✦ RETENTION ✦ STORYTELLING ✦ HOOK ✦ CUT ✦ PACING ✦ MOTION GRAPHICS ✦ SOUND DESIGN ✦ COLOR GRADE ✦ CAPTIONS ✦ RETENTION ✦ STORYTELLING ✦ HOOK ✦ CUT ✦ PACING ✦ MOTION GRAPHICS ✦ SOUND DESIGN ✦ COLOR GRADE ✦ CAPTIONS ✦ RETENTION ✦ STORYTELLING ✦ HOOK ✦ CUT ✦ PACING ✦ MOTION GRAPHICS ✦ SOUND DESIGN ✦ COLOR GRADE ✦ CAPTIONS ✦ RETENTION ✦ STORYTELLING ✦ HOOK ✦ CUT ✦ PACING ✦ MOTION GRAPHICS ✦ SOUND DESIGN ✦ COLOR GRADE ✦ CAPTIONS ✦ RETENTION ✦ STORYTELLING ✦ HOOK ✦ CUT ✦ PACING ✦ MOTION GRAPHICS ✦ SOUND DESIGN ✦ COLOR GRADE ✦ CAPTIONS ✦ RETENTION ✦ STORYTELLING ✦ <animate attributeName="startOffset" from="0" to="-1650" dur="38s" repeatCount="indefinite" /></textPath></text></svg>
-      </div>
-      <section class="thumbnails" aria-labelledby="thumbs-title">
-        <div class="thumb-title-wrap reveal-up">
-          <div class="section-kicker light">02 / Thumbnail design</div>
-          <h2 id="thumbs-title">THUMBNAILS<br /><em>that stop the scroll</em></h2>
-        </div>
-        <div class="thumb-grid">
-          <a class="tg-item" href="https://www.youtube.com/watch?v=Vbg_FwDx36s" target="_blank" rel="noreferrer"><img src="assets/clients/talha-reviews/youtube/Vbg_FwDx36s.jpg" alt="Talha Reviews YouTube thumbnail" loading="lazy" decoding="async" /><span>Talha Reviews / 01</span></a>
-          <a class="tg-item" href="https://www.youtube.com/watch?v=6vcuRde8u7k" target="_blank" rel="noreferrer"><img src="assets/clients/talha-reviews/youtube/6vcuRde8u7k.jpg" alt="Talha Reviews YouTube thumbnail" loading="lazy" decoding="async" /><span>Talha Reviews / 02</span></a>
-          <a class="tg-item" href="https://www.youtube.com/watch?v=uKtF42-I2d8" target="_blank" rel="noreferrer"><img src="assets/clients/talha-reviews/youtube/uKtF42-I2d8.jpg" alt="Talha Reviews YouTube thumbnail" loading="lazy" decoding="async" /><span>Talha Reviews / 03</span></a>
-          <a class="tg-item" href="https://www.youtube.com/watch?v=8_tLSmCtuG8" target="_blank" rel="noreferrer"><img src="assets/clients/talha-reviews/youtube/8_tLSmCtuG8.jpg" alt="Talha Reviews YouTube thumbnail" loading="lazy" decoding="async" /><span>Talha Reviews / 04</span></a>
-          <a class="tg-item" href="https://www.youtube.com/watch?v=GsicvcKp92A" target="_blank" rel="noreferrer"><img src="assets/clients/talha-reviews/youtube/GsicvcKp92A.jpg" alt="Talha Reviews YouTube thumbnail" loading="lazy" decoding="async" /><span>Talha Reviews / 05</span></a>
-          <a class="tg-item" href="https://www.youtube.com/watch?v=3sl4dondbb8" target="_blank" rel="noreferrer"><img src="assets/clients/talha-reviews/youtube/3sl4dondbb8.jpg" alt="Talha Reviews YouTube thumbnail" loading="lazy" decoding="async" /><span>Talha Reviews / 06</span></a>
-          <a class="tg-item" href="https://www.youtube.com/watch?v=ukeQiAJO_Tg" target="_blank" rel="noreferrer"><img src="assets/clients/talha-reviews/youtube/ukeQiAJO_Tg.jpg" alt="Talha Reviews YouTube thumbnail" loading="lazy" decoding="async" /><span>Talha Reviews / 07</span></a>
-          <a class="tg-item" href="https://www.youtube.com/watch?v=YNFysGP5gAM" target="_blank" rel="noreferrer"><img src="assets/clients/talha-reviews/youtube/YNFysGP5gAM.jpg" alt="Talha Reviews YouTube thumbnail" loading="lazy" decoding="async" /><span>Talha Reviews / 08</span></a>
-          <a class="tg-item" href="https://www.youtube.com/watch?v=aUCTJZal8mU" target="_blank" rel="noreferrer"><img src="assets/clients/talha-reviews/youtube/aUCTJZal8mU.jpg" alt="Talha Reviews YouTube thumbnail" loading="lazy" decoding="async" /><span>Talha Reviews / 09</span></a>
-          <a class="tg-item" href="https://www.youtube.com/watch?v=SmW3Xp2qdQY" target="_blank" rel="noreferrer"><img src="assets/clients/talha-reviews/youtube/SmW3Xp2qdQY.jpg" alt="Talha Reviews YouTube thumbnail" loading="lazy" decoding="async" /><span>Talha Reviews / 10</span></a>
-          <a class="tg-item" href="https://www.youtube.com/watch?v=AhFdygt6jhg" target="_blank" rel="noreferrer"><img src="assets/clients/talha-reviews/youtube/AhFdygt6jhg.jpg" alt="Talha Reviews YouTube thumbnail" loading="lazy" decoding="async" /><span>Talha Reviews / 11</span></a>
-          <a class="tg-item" href="https://www.youtube.com/watch?v=OuJGN5ZfxCQ" target="_blank" rel="noreferrer"><img src="assets/clients/talha-reviews/youtube/OuJGN5ZfxCQ.jpg" alt="Talha Reviews YouTube thumbnail" loading="lazy" decoding="async" /><span>Talha Reviews / 12</span></a>
-          <a class="tg-item" href="https://www.youtube.com/watch?v=5HoJM_Jdrjg" target="_blank" rel="noreferrer"><img src="assets/clients/talha-reviews/youtube/5HoJM_Jdrjg.jpg" alt="Talha Reviews YouTube thumbnail" loading="lazy" decoding="async" /><span>Talha Reviews / 13</span></a>
-          <a class="tg-item" href="https://www.youtube.com/watch?v=1mzgjj4awEM" target="_blank" rel="noreferrer"><img src="assets/clients/rehan-scales/youtube/1mzgjj4awEM.jpg" alt="Rehan Scales YouTube thumbnail" loading="lazy" decoding="async" /><span>Rehan Scales / 14</span></a>
-        </div>
-      </section>
-
-
-      <section class="skills" id="skills" aria-labelledby="skills-title">
-        <div class="skills-sticky">
-          <div class="section-kicker light">03 / Toolkit</div>
-          <h2 id="skills-title">WHAT I <em>work with</em></h2>
-          <p class="skills-intro">Scroll and let the toolkit land.</p>
-          <div class="skill-stage" aria-label="Editing skills">
-            <div class="skill-card" style="--x:3%;--y:3%;--r:-8deg;--fall:330px"><span>After Effects</span><img src="assets/icons/after-effects.svg" alt="" /></div>
-            <div class="skill-card dark" style="--x:36%;--y:0%;--r:5deg;--fall:390px"><span>DaVinci Resolve</span><img src="assets/icons/davinci-resolve.svg" alt="" /></div>
-            <div class="skill-card" style="--x:69%;--y:5%;--r:9deg;--fall:340px"><span>Premiere Pro</span><img src="assets/icons/premiere-pro.svg" alt="" /></div>
-            <div class="skill-card outline" style="--x:9%;--y:35%;--r:7deg;--fall:250px"><span>Storytelling</span><img class="line-icon" src="assets/icons/storytelling.svg" alt="" /></div>
-            <div class="skill-card" style="--x:42%;--y:32%;--r:-4deg;--fall:315px"><span>Motion Design</span><img class="line-icon" src="assets/icons/motion-design.svg" alt="" /></div>
-            <div class="skill-card dark" style="--x:75%;--y:39%;--r:-9deg;--fall:220px"><span>Sound Design</span><img class="line-icon" src="assets/icons/sound-design.svg" alt="" /></div>
-            <div class="skill-card outline" style="--x:25%;--y:65%;--r:-5deg;--fall:165px"><span>Short Form</span><span class="skill-icon-pair"><img src="assets/icons/tiktok.svg" alt="" /><img src="assets/icons/instagram.svg" alt="" /></span></div>
-            <div class="skill-card" style="--x:59%;--y:67%;--r:6deg;--fall:150px"><span>YouTube</span><img src="assets/icons/youtube.svg" alt="" /></div>
-          </div>
-        </div>
-      </section>
-
-
-      <section class="process" id="process" aria-labelledby="process-title">
-        <div class="process-intro">
-          <div class="section-kicker">04 / The system</div>
-          <h2 id="process-title">FROM RAW<br />TO <em>ready</em></h2>
-          <p>A clear production rhythm from first upload to publish-ready files.</p>
-        </div>
-        <div class="process-roadmap">
-          <div class="roadmap-line" aria-hidden="true"></div>
-          <article class="process-card" style="--step:0"><span>01</span><h3>Content strategy</h3><p>We align the raw footage, audience and publishing goals.</p></article>
-          <article class="process-card" style="--step:1"><span>02</span><h3>Footage review</h3><p>The strongest hooks, moments and story beats are selected.</p></article>
-          <article class="process-card" style="--step:2"><span>03</span><h3>Editing</h3><p>Story structure, pacing, cuts, captions and visual polish.</p></article>
-          <article class="process-card" style="--step:3"><span>04</span><h3>Motion design</h3><p>Purposeful typography, graphics and animation where needed.</p></article>
-          <article class="process-card" style="--step:4"><span>05</span><h3>Review</h3><p>Clear feedback rounds keep the work moving without confusion.</p></article>
-          <article class="process-card" style="--step:5"><span>06</span><h3>Delivery</h3><p>Final content arrives optimized and ready for every platform.</p></article>
-          <article class="process-card premium-step" style="--step:6"><span>07</span><h3>Clipping</h3><p>Premium clients turn long-form ideas into a complete short-form system.</p></article>
-        </div>
-      </section>
-
-      <section class="pricing" id="pricing" aria-labelledby="pricing-title">
-        <div class="section-heading reveal-up">
-          <div><div class="section-kicker light">05 / Monthly packages</div><h2 id="pricing-title">CHOOSE YOUR<br /><em>content pace</em></h2></div>
-          <p>Three clear production levels, built for consistency.</p>
-        </div>
-        <div class="pricing-grid">
-          <article class="price-card reveal-left">
-            <div><span class="plan">Basic</span><span class="plan-note">Build consistency</span></div>
-            <p class="price"><sup>$</sup>800 <small>/ month</small></p>
-            <ul><li>10 talking-head reels</li><li>Captions & clean pacing</li><li>Basic motion graphics</li><li>1 revision round</li><li>Standard delivery</li></ul>
-            <button type="button" class="button button-light open-booking" data-plan="Basic — $800/month">Choose Basic <span>↗</span></button>
-          </article>
-          <article class="price-card popular reveal-up">
-            <div class="popular-ribbon">Most popular</div>
-            <div><span class="plan">Growth</span><span class="plan-note">Own the feed</span></div>
-            <p class="price"><sup>$</sup>1,800 <small>/ month</small></p>
-            <ul><li>20 talking-head reels</li><li>Advanced editing & motion</li><li>Sound design</li><li>2 revision rounds</li><li>Priority delivery</li></ul>
-            <button type="button" class="button button-dark open-booking" data-plan="Growth — $1,800/month">Choose Growth <span>↗</span></button>
-          </article>
-          <article class="price-card reveal-right">
-            <div><span class="plan">Premium</span><span class="plan-note">Full content engine</span></div>
-            <p class="price"><sup>$</sup>3,000 <small>/ month</small></p>
-            <ul><li>30 reels</li><li>5 YouTube videos</li><li>Advanced motion & sound</li><li>Clipping service</li><li>Priority support</li></ul>
-            <button type="button" class="button button-light open-booking" data-plan="Premium — $3,000/month">Choose Premium <span>↗</span></button>
-          </article>
-        </div>
-      </section>
-
-      <section class="comparison" aria-labelledby="compare-title">
-        <div class="compare-heading reveal-left"><div class="section-kicker">06 / The difference</div><h2 id="compare-title">NOT JUST<br /><em>another editor</em></h2></div>
-        <div class="compare-table">
-          <div class="compare-row compare-head"><span>Typical editor</span><span>Working with Kamran</span></div>
-          <div class="compare-row"><span>Just cuts footage</span><strong>Story-focused editing</strong></div>
-          <div class="compare-row"><span>One content format</span><strong>Short + long form</strong></div>
-          <div class="compare-row"><span>Basic subtitles</span><strong>Custom motion graphics</strong></div>
-          <div class="compare-row"><span>Random turnaround</span><strong>Planned workflow</strong></div>
-          <div class="compare-row"><span>No repurposing</span><strong>Clipping available</strong></div>
-          <div class="compare-row"><span>Generic style</span><strong>Built around your brand</strong></div>
-        </div>
-      </section>
-
-      <section class="contact" id="contact" aria-labelledby="contact-title">
-        <p class="section-kicker light">07 / Let’s make something worth watching</p>
-        <h2 id="contact-title">READY TO MAKE<br /><em>better content?</em></h2>
-        <div class="contact-actions">
-          <button type="button" class="contact-link open-booking">Book a project call <span>↗</span></button>
-          <a href="mailto:kamrannouman6@gmail.com">Email <span>↗</span></a>
-          <a href="https://instagram.com/realll_kamran" target="_blank" rel="noreferrer">Instagram <span>↗</span></a>
-          <a href="#top">Back to top <span>↑</span></a>
-        </div>
-        <div class="contact-bottom"><span>Available for select monthly partnerships</span><strong>REALKAMRAN.SITE</strong><span>© 2026</span></div>
-      </section>
-    </main>
-
-    <dialog class="client-dialog" id="clientDialog" aria-labelledby="dialogName">
-      <button class="dialog-close" id="dialogClose" aria-label="Close client profile">×</button>
-      <div class="dialog-profile">
-        <img id="dialogAvatar" src="assets/clients/talha-reviews/profile/avatar-full.jpg" alt="" />
-        <div><p id="dialogHandle">@talha__reviews</p><h2 id="dialogName">Talha Reviews</h2></div>
-      </div>
-      <p id="dialogCopy">Creator partnership across short- and long-form content.</p>
-      <div class="dialog-stats"><span id="dialogStat">Selected edits</span><span id="dialogAssets">Short form · YouTube</span></div>
-      <div class="dialog-links"><a id="dialogSocial" href="https://instagram.com/talha__reviews" target="_blank" rel="noreferrer">Visit social ↗</a><a href="#work" id="dialogWork">View work ↓</a></div>
-    </dialog>
-
-    <dialog class="booking-dialog" id="bookingDialog" aria-labelledby="bookingTitle">
-      <button class="dialog-close" id="bookingClose" aria-label="Close booking form">×</button>
-      <p class="section-kicker">Project enquiry</p>
-      <h2 id="bookingTitle">LET’S BUILD<br /><em>your next release.</em></h2>
-      <form id="bookingForm">
-        <label>Your name<input name="name" required autocomplete="name" /></label>
-        <label>Your email<input name="email" type="email" required autocomplete="email" /></label>
-        <label>Package<select name="plan"><option>Not sure yet</option><option>Basic — $800/month</option><option>Growth — $1,800/month</option><option>Premium — $3,000/month</option></select></label>
-        <label>What are you making?<textarea name="brief" required rows="4" placeholder="Content type, volume, deadlines and links…"></textarea></label>
-        <button class="button button-blue" type="submit">Prepare email <span>↗</span></button>
-      </form>
-      <p class="booking-note">This opens your email app with the enquiry addressed to <strong>kamrannouman6@gmail.com</strong>. Prefer DMs? <a href="https://instagram.com/realll_kamran" target="_blank" rel="noreferrer">Open Instagram ↗</a></p>
-    </dialog>
-
-    <script src="script.js?v=7" defer></script>
-  </body>
+<script src="work.js"></script>
+<script src="site.js"></script>
+</body>
 </html>
