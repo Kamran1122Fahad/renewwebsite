@@ -1,0 +1,1 @@
+Room textures, models and light: Poly Haven, CC0 (polyhaven.com). Assets: walnut_veneer, brown_leather, clay_plaster, rough_linen, potted_plant_04, books, vase and an apartment HDRI, via the npm packages fitout-assets and @pmndrs/assets.
